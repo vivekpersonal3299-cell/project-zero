@@ -1,0 +1,13 @@
+:root {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: #1a1a1a;
+  background: #fafafa;
+  line-height: 1.5;
+}
+body { margin: 0; }
+.shell { max-width: 960px; margin: 0 auto; padding: 2rem 1rem; }
+h1 { margin: 0; letter-spacing: 0.04em; }
+.tag { margin-top: 0.25rem; color: #555; }
+.flow { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0; list-style: none; counter-reset: step; }
+.flow li { counter-increment: step; background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 0.4rem 0.75rem; }
+.flow li::before { content: counter(step) '. '; color: #888; }

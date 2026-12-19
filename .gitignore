@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.local
+.DS_Store
+Thumbs.db
+supabase/.branches/
+supabase/.temp/
+playwright-report/
+test-results/
+~$*.docx

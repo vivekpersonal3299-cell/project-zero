@@ -1,0 +1,660 @@
+[Title] PROJECT ZERØ
+Software Requirements Specification (SRS)
+Zero Chaos. Zero Friction. Infinite Efficiency.
+Prepared for The Urban Media by TEAM ALPHAThe Lazy Olympics — Season 0118 December 2026
+Document control
+Details
+Version
+1.0 — proposed baseline for management approval
+Product owner
+Managing Director / Operations Head (proposed)
+Audience
+Management, department leads, developers, automation engineers, QA and pilot users
+Status
+Draft; requirements are proposed unless explicitly agreed in prior discussion
+Scope boundary
+Creative agency operations and client value reporting. Meta Ads / Marketing API integration is excluded.
+Source
+Prior PROJECT ZERØ discussions and agreed project identity; operating policies, fields and implementation targets require validation.
+[Heading2] Executive summary
+PROJECT ZERØ will centralise creative requirements, concepts, talent, shoots, editing, designs, quality control and client delivery in one secure operating system. The system will assign accountable owners, enforce approved handovers, capture verified evidence of work and generate daily client-facing value updates. AI will assist with drafting, summarisation and prioritisation; people will retain authority over approvals, commercial decisions and communication.
+[Heading2] Approval and change control
+The product owner approves the baseline, scope and policies before development. All change requests must record the business reason, affected requirements, priority, estimated effort and approval. Versioned requirements and acceptance tests are the implementation reference.
+Approval role
+Name / sign-off
+Date
+Product owner
+Pending
+Pending
+Operations lead
+Pending
+Pending
+Technical lead
+Pending
+Pending
+[Heading1] Contents and end-to-end workflow
+Section
+Page
+1. Purpose, scope and success criteria
+3
+2. User roles and access control
+4
+3. Brand management and requirement intake
+5
+4. Ideation and scriptwriting SOP
+6
+5. Talent management SOP
+7
+6. Shoot and production SOP
+8
+7. Video editing SOP
+9
+8. Graphic design SOP
+10
+9. QC, revisions and client delivery
+11
+10. Tasks, workload and management dashboard
+12
+11. Automated client value reporting
+13
+12. Workflow rules and automation triggers
+14
+13. Lifecycle and exception management
+15
+14. Data requirements and relationships
+16
+15. Data integrity, events and reporting schema
+17
+16. Proposed system architecture and interfaces
+18
+17. AI guardrails and non-functional requirements
+19
+18. Verification and user acceptance
+20
+19. Pilot plan, evidence and open decisions
+21
+[Heading2] Primary creative flow
+Brand brief → Approved concept → Talent and shoot (if required) → Editing or graphic design → QC → Client approval (if required) → Delivery → Verified activity → Approved client value update.
+P0 denotes core pilot and safe operations; P1 denotes the subsequent increment. FR identifies a functional requirement, NFR a non-functional requirement, and UAT a user acceptance test. This draft is the baseline for review, not a claim that the system is already implemented.
+[Heading1] 1. Purpose, scope and success criteria
+The system shall reduce manual coordination, fragmented task tracking and inconsistent client communication. It will support day-to-day creative operations without requiring routine duplicate reporting from employees.
+[Heading2] Scope
+Included
+Excluded / deferred
+Brand onboarding, briefs, monthly targets, task allocation and production tracking.
+Meta Ads access, ad account monitoring, budget adjustments and campaign automation.
+Ideation, talent management, shoot planning, editing, graphics, QC, client approval and delivery.
+Full accounting, payroll, attendance biometric tracking, legal contract generation and ecommerce order systems.
+Daily value reporting, client-safe work evidence, delivery history and management dashboard.
+Automatic external messaging until channel, consent, templates and recipient access are approved.
+AI draft assistance, recommended allocation and rule-based notifications.
+Autonomous management decisions, unrestricted AI actions and native mobile application.
+[Heading2] Business objectives and measurable outcomes
+Objective
+Proposed pilot success measure
+Reduce follow-up and task planning effort
+At least 20% lower measured coordination time per comparable workday.
+Maintain creative quality
+First-pass QC approval rate at or above measured baseline; no critical errors in delivered pilot assets.
+Improve visibility
+100% of pilot creatives linked to a brand, accountable owner, deadline and current stage.
+Show client value
+Every active pilot brand has a verified daily report draft or explicit “no verified activity” status.
+Repeatability
+A second user can execute the workflow using the SOP without developer intervention.
+[Heading2] Assumptions and terminology
+Brand = client account; requirement = parent work request; creative = individual output; task = actionable stage; QC = quality control; EOD = end-of-day; UGC = user-generated content; SLA = service-level target. All times use Asia/Kolkata; INR is the default currency. Proposed working hours, deliverable targets and pilot metrics are configurable, not confirmed policies.
+[Heading1] 2. User roles and access control
+Every user shall have an individual account. Authorisation must be enforced server-side at record and action level; UI visibility alone is insufficient.
+Role
+Allowed actions
+Restrictions
+MD / Admin
+Manage configuration, users, brands, reports, budgets and all operational records.
+Audit trail cannot be edited or erased through ordinary screens.
+Operations manager
+Create requirements; assign tasks; approve schedules, expenses within authority and reports; resolve escalations.
+No user-security administration unless delegated.
+Department lead
+View assigned department workload; assign team members; review stage outputs; approve within role.
+No unrelated client data or private talent rates unless authorised.
+Ideation / scriptwriter
+View brand brief; draft concepts, scripts and references; submit revisions.
+Cannot approve own work unless approved exception.
+Talent manager
+Manage talent, availability, booking, rates, release/rights and payment references.
+Only authorised staff see personal contact, contract and rate details.
+Shoot producer / crew
+View assigned shoot call sheets; update readiness, expenses, shot list and footage.
+No unrestricted budget changes or direct client sends.
+Editor / designer
+View own queue, brief, assets and feedback; upload versions and submit QC.
+Cannot mark own creative QC-approved or delivered.
+QC reviewer
+Review submissions, record defects, approve or return for revision.
+No changes to originals; approval tied to exact version.
+Client (optional)
+View only own approved shareable materials; approve or request revision.
+No internal notes, costs, employee or other client data.
+[Heading2] Access requirements
+ID / priority
+The system shall…
+Acceptance criterion
+FR-01 / P0
+Enforce least privilege, brand membership and department assignment on every record operation.
+Cross-brand read/write is denied in a client and employee test.
+FR-02 / P0
+Support invite, password reset, role change, deactivate and session revocation; preserve historical ownership.
+Deactivated user cannot sign in; existing tasks remain auditable.
+[Heading1] 3. Brand management and requirement intake
+Workflow: Operations creates or imports a brand, sets monthly deliverables, and raises a requirement. A lead validates scope and assigns ideation or direct-design work.
+Mandatory fields: Brand code, name, account owner, status, timezone, client-safe contacts, approval route, brand guidelines, assets, default turnaround targets; requirement ID, brand, campaign/offer, product(s), objective, format, quantity, due date, priority, brief, requester, budget if applicable and approval needs.
+ID / priority
+The system shall…
+Acceptance criterion
+FR-03 / P0
+Maintain active, paused and archived brands; store current guidelines, approved offers, logos, products and reference links with effective dates.
+An archived brand cannot receive new tasks; authorised users can view history.
+FR-04 / P0
+Create a monthly deliverable plan by format and brand; distinguish planned, approved, delivered and carried-over quantities.
+Delivered count increments once per unique approved deliverable, not per draft.
+FR-05 / P0
+Create requirements manually; allow repeatable templates; validate fields, duplicate warnings and assigned accountable owner.
+Missing brand, quantity or due date prevents submission.
+FR-06 / P0
+Expand approved quantity into uniquely identified creative records and initial tasks; support video and static design routes.
+Approval of 10 videos and 5 statics creates exactly 15 creative records, with correct initial stages.
+FR-07 / P1
+Support client requests, intake forms and meeting-note extraction into draft requirements with human confirmation.
+Generated draft is editable and cannot assign work before approval.
+FR-08 / P0
+Permit scope changes with reason, revised due date and versioned history; notify affected owners.
+Changing a deadline records previous value and sends a notification.
+Exceptions: Missing offer or product information blocks approval and creates a query for the requester. Urgent work may bypass ideation only with documented operations approval and a complete brief.
+Operational measures: Brief completeness; intake-to-assignment time; monthly delivery variance; outstanding client dependencies.
+[Heading1] 4. Ideation and scriptwriting SOP
+Workflow: Brief ready → Research → Draft → Lead review → Approved / Revision requested → Production route.
+Mandatory fields: Creative ID, brand, campaign, product, format, angle, audience insight, hook, script or design copy, CTA, references, offer version, visual direction, required talent/props, estimated complexity, deadline, author and reviewer.
+ID / priority
+The system shall…
+Acceptance criterion
+FR-09 / P0
+Provide a concept library searchable by brand, angle, product, format, approval and date; allow tags and approved reference links.
+Search returns only authorised brand concepts and distinguishes approved vs draft.
+FR-10 / P0
+Allow authors to draft and version hooks, scripts, storyboards and static design briefs; require offer/source verification.
+Revision retains original version and records changes.
+FR-11 / P0
+Provide submit, approve, reject and revise actions with required feedback on rejection; lock the approved version.
+Rejected concept remains in ideation until revised and approved.
+FR-12 / P0
+On approval, create the appropriate downstream task: talent/production if shoot needed; editing if footage exists; design if static.
+A static brief creates no shoot task; one approval produces one downstream task.
+FR-13 / P1
+AI may propose hooks, angles, shot lists and copy from approved brand context; flag potential repetition and unsupported claims.
+AI output is clearly a draft, with sources/links and human review required.
+FR-14 / P1
+Enable batch concepts, estimated complexity and review queues while retaining individual creative IDs.
+A partial batch approval releases only the approved concepts.
+[Heading2] Definition of done
+A concept is complete when its required fields are present, offer and product facts are checked, the authorised reviewer approves a specific version and the correct handover task has been created.
+Exceptions: If the client changes the offer after approval, mark affected creatives as change requested; invalidate obsolete approval and require reapproval before production.
+Operational measures: Approved concepts per period; first-pass approval; revision reason; concept cycle time; avoid rewarding raw volume alone.
+[Heading1] 5. Talent management SOP
+Workflow: Talent requirement → Search / shortlist → Availability and cost review → Budget approval → Tentative hold → Confirmed booking → Attendance → Completion / payment follow-up.
+Mandatory fields: Talent ID, display name, category, city, language, portfolio, contact (restricted), rates and currency, availability, skills, brand fit, agreement/consent reference, usage territory, media, rights start/end, assigned shoot, booking status and payment reference.
+ID / priority
+The system shall…
+Acceptance criterion
+FR-15 / P0
+Maintain searchable talent profiles with controlled access to contact, rates, agreements and history.
+Crew sees booking details needed for shoot, not private rates or personal documents.
+FR-16 / P0
+Create talent requirements from approved concepts or shoot plans; include role, number, dates, budget and usage needs.
+A booking is linked to an authorised requirement and shoot.
+FR-17 / P0
+Record holds, confirmations, cancellations, replacements, check-in and attendance; detect overlapping bookings.
+A confirmed conflicting booking is blocked unless authorised override with reason.
+FR-18 / P0
+Record approved fees, travel or other charges, payment due dates and usage-rights evidence; flag expiry.
+Delivery is blocked where required usage rights are missing/expired; replacement route exists.
+FR-19 / P1
+Recommend candidates using relevant skills, language, location, budget and declared availability; user confirms suitability.
+Recommendations explain matched constraints; no automatic booking.
+FR-20 / P1
+Prepare booking confirmations, brief, call times and reminders for approved recipients; log sent status.
+A changed shoot time produces one revised reminder, not duplicate old messages.
+Exceptions: No-show or cancellation reopens the requirement, flags the producer and preserves original booking record. Commercial disputes and high-cost exceptions go to management.
+Operational measures: Time to confirmed booking; attendance; cancellation rate; actual talent cost vs approval; expired rights alerts.
+[Heading1] 6. Shoot and production SOP
+Workflow: Approved concepts → Group into shoot → Plan resources → Approve budget and readiness → Conduct shoot → Log usable footage → Handover to editing.
+Mandatory fields: Shoot ID, brand(s), creative IDs, shoot date/time, location, producer, crew, talent, approved scripts/shot list, products, props, equipment, call sheet, budget, expense lines, actual captured/usable shots, footage links, completion notes.
+ID / priority
+The system shall…
+Acceptance criterion
+FR-21 / P0
+Create a shoot from one or more compatible approved creatives; calendar shows crew, talent, locations and conflicts.
+A producer can schedule a shoot for 15 linked creatives; conflicting bookings are flagged.
+FR-22 / P0
+Provide configurable pre-production checklist: products, props, equipment, scripts, talent, location, rights and budget.
+Shoot cannot transition to Ready with mandatory checks incomplete except authorised override.
+FR-23 / P0
+Generate call sheet containing approved briefs, shot list, participants, location, schedule and relevant contact details.
+Call sheet updates when the approved shoot plan changes.
+FR-24 / P0
+Capture completion per creative, usable takes, raw footage location, missing shots and reshoot needs.
+Partial shoot completes only captured creatives; missing items remain open.
+FR-25 / P0
+Record approved vs actual expenses by category and attachment; flag overspend for approval.
+Expense variance is visible and unexplained limit breach escalates.
+FR-26 / P0
+Release editing tasks only when usable footage and approved brief are linked; log timestamp and assignee.
+An incomplete upload cannot create a Ready-to-edit task.
+FR-27 / P1
+Suggest shoot grouping by product, location, talent and deadlines; operations approves suggestions.
+Planner can accept or change grouping without losing individual deliverable traceability.
+Exceptions: For product delays, talent cancellation, unusable footage or missing rights, set Blocked with reason, owner and recovery date. A reshoot creates a linked work item instead of counting a duplicate deliverable.
+Operational measures: Planned vs usable outputs; cost per usable output; reshoot rate; readiness; footage handover latency.
+[Heading1] 7. Video editing SOP
+Workflow: Footage ready / existing assets ready → Assign editor → In progress → Draft submitted → QC → Revision or approval → Final export.
+Mandatory fields: Creative ID, editor, linked approved script version, footage or source link, required format and aspect ratio, length, CTA, offer/version, reference, expected effort, due date, draft and final asset version, QC feedback.
+ID / priority
+The system shall…
+Acceptance criterion
+FR-28 / P0
+Show personal editing queue with priority, due date, dependencies, source assets and complete brief.
+Editor sees only assigned or permitted work; incomplete brief is marked blocked.
+FR-29 / P0
+Support versioned draft links/uploads with filename, format, size, timestamp and submitter; preserve previous versions.
+Submitting v2 does not overwrite v1 or v1 feedback.
+FR-30 / P0
+Submit completed draft to QC automatically; allow revision assignment with issue list and revised due date.
+QC receives one review task with exact submitted version.
+FR-31 / P0
+Record final deliverables by requested aspect ratio, language, duration and variation; link approved exports.
+Creative cannot be Ready for delivery until required outputs are approved.
+FR-32 / P1
+Recommend assignment based on available capacity, skill tags, estimated complexity and deadline.
+Lead views reasoning and can override; no automatic hiring or disciplinary decision.
+FR-33 / P1
+AI-assisted checks may assess transcript, spelling, offer consistency, audio metadata and dimensions; humans review visuals and claims.
+AI finding is advisory and linked to version; an AI pass cannot approve the creative.
+[Heading2] Definition of done
+Editing is complete when all required variants are uploaded, named correctly, traceable to the approved brief, reviewed by QC and the final version is available for delivery. Drafts, rejected items and alternate versions do not inflate output.
+Exceptions: Missing footage, unclear instructions, corrupt links or revised offer create blockers. Reassignment retains prior work and effort history; revision deadlines follow the configured SLA.
+Operational measures: Turnaround, approved output weighted by complexity, first-pass QC rate, revision hours, overdue items.
+[Heading1] 8. Graphic design SOP
+Workflow: Approved design brief → Assign designer → Draft → QC → Revision / approved export → Client approval if required → Delivery.
+Mandatory fields: Creative ID, approved copy, brand assets/guidelines, campaign, product, offer validity, target format, dimensions, CTA, references, source/design file link, export link, designer, deadline, version, QC reviewer.
+ID / priority
+The system shall…
+Acceptance criterion
+FR-34 / P0
+Create design work for static ads, carousels, banners and other approved formats, directly from an approved brief.
+Static design follows its own route and does not enter talent/shoot stages.
+FR-35 / P0
+Provide brand-specific reference assets, colours, logos, typography, approved offers and output specifications.
+Designer sees current approved guidelines and offer version in brief.
+FR-36 / P0
+Allow draft submission and versioning; enforce required file formats and output sizes at final handover.
+A missing banner size blocks final delivery; source and final links retained.
+FR-37 / P0
+Route all submitted design variants to QC; return annotated feedback and reassignment if necessary.
+QC rejection records defects and returns only the relevant creative/variant.
+FR-38 / P1
+Support template-based batch requirements with individual output validation and separate status.
+A 6-design batch reports 4 approved and 2 pending accurately.
+FR-39 / P1
+AI may draft copy or suggest alternate layouts from approved guidelines; the designer checks final claims and brand fit.
+AI-generated copy is editable and requires review before final export.
+[Heading2] Definition of done
+A design is complete when approved copy, visuals and offer match the brief, all required sizes are exported and approved, source file is linked where required, and the delivery record is available.
+Exceptions: Offer changes, missing brand assets or client feedback reopen the affected version. Urgent banners require an approved brief and QC; skip only formally waived optional steps.
+Operational measures: Approved designs per complexity category; first-pass quality; revision reasons; deadline adherence; export completeness.
+[Heading1] 9. QC, revisions and client delivery
+Workflow: Submitted version → QC checklist → Pass or request changes → Client approval where required → Delivered → Archived.
+QC check group
+Required review
+Brand / commercial
+Correct logo, brand and product; offer, price, validity and CTA match approved brief; no unsupported claim.
+Creative / content
+Script adherence, spelling, subtitles, audio, readability, visual quality and approved references.
+Technical
+Dimensions, duration, export format, file integrity, safe placement and required variants.
+Rights / approval
+Applicable model and asset usage rights valid for intended use; version-specific reviewer approval; client approval if required.
+ID / priority
+The system shall…
+Acceptance criterion
+FR-40 / P0
+Select checklist by format; record pass/fail/not applicable and reviewer, timestamp and version.
+Cannot approve when required check fails or required check is unrecorded.
+FR-41 / P0
+Reject with severity, defect category and actionable feedback; reopen responsible task, preserving history.
+Rejected version is not deliverable; creator receives the feedback.
+FR-42 / P0
+Support client approval, change request and revision history with evidence; only show client-approved shareable assets.
+A client revision invalidates affected final approval; new version goes through QC.
+FR-43 / P0
+Create delivery record with version, destination, date, sender and evidence; count once per deliverable.
+Duplicate delivery attempts do not increment monthly target twice.
+FR-44 / P1
+Notify on ageing QC queue, recurring defects and waiting-client deadlines; support escalation and approved waivers.
+Overdue QC displays reason and assigned owner; mandatory checks cannot be silently waived.
+Exceptions: A critical post-delivery defect creates a correction incident, not deletion of the original delivery. Authorised operations manager handles client notification and corrected delivery.
+Operational measures: First-pass approval, QC waiting time, revisions per output, post-delivery defects, client approval waiting time.
+[Heading1] 10. Tasks, workload and management dashboard
+[Heading2] Universal task requirements
+ID / priority
+The system shall…
+Acceptance criterion
+FR-45 / P0
+Maintain task ID, brand, creative/requirement link, department, owner, reviewer, priority, estimate, due date, status, dependencies and event history.
+Task detail displays all mandatory fields and relevant links.
+FR-46 / P0
+Provide list, board, brand filter, department filter, due-date filter and personal queue.
+Role-specific filters return accurate permitted records.
+FR-47 / P0
+Display daily workload, blocked reasons, overdue work, pending approvals, shoot calendar and monthly deliverable progress.
+Dashboard totals reconcile with underlying tasks using consistent date filters.
+FR-48 / P0
+Allow manager to allocate/reassign work and revise dates with reason; send notification and audit logs.
+Assignee immediately sees updated queue; original ownership retained in audit.
+FR-49 / P1
+Recommend workload balancing using capacity, leave, skill and complexity; allow manual overrides.
+Two equally skilled users show different recommendations based on available hours.
+FR-50 / P1
+Generate employee EOD and management summaries from verified activity; provide exceptions and actionable links.
+An employee can review actual completed tasks without re-entering work.
+[Heading2] Proposed operating rhythm
+Time (IST)
+Routine and owner
+Start of day
+Staff review queue; leads assign work and verify blockers.
+Midday
+Operations reviews delivery risks, dependencies and shoot readiness.
+Before EOD
+QC prioritises due outputs; employees update statuses and evidence.
+18:30 / 19:00
+Draft employee and client EOD; operations reviews and approves client messages.
+Next workday
+Reopen unresolved blockers, pending approvals and delivery risks.
+Schedule and working-day calendar are configurable. Employee evaluation must consider quality and complexity; automated performance summaries are decision support, not disciplinary decisions.
+[Heading1] 11. Automated client value reporting
+The Client Value Tracker shall convert recorded, verified activities to understandable brand-specific updates. It is not an advertising performance report; Meta data is excluded.
+ID / priority
+The system shall…
+Acceptance criterion
+FR-51 / P0
+Capture brand-linked activity events for approved concepts, confirmed talent, completed shoots, submitted designs/videos, QC approvals and deliveries; record quantity and evidence.
+A report can link each claim to one or more verified activity events.
+FR-52 / P0
+Generate report drafts per brand, working day and timezone; group activities by department, distinguish completed, in progress and pending approval.
+A shoot with 15 captured concepts is not described as 15 delivered videos.
+FR-53 / P0
+AI translates verified actions into client-friendly benefit language; preserve facts and do not invent outcomes, counts or work.
+A draft contains only grounded claims; no activity creates a review alert, not fabricated work.
+FR-54 / P0
+Provide edit, preview, approve, reject and export/copy; version and attribute edits.
+Unapproved report cannot be sent; edits after approval require renewed approval.
+FR-55 / P1
+Enable scheduled approved delivery through supported channels; record recipient, consent, template/version, send attempt, status and retry.
+A retry uses same idempotency key and never silently double-sends.
+FR-56 / P1
+Provide client communication history, delivery failure queue and opt-out/contact preferences.
+Invalid or opted-out recipient is blocked; manager can choose an approved alternative.
+[Heading2] Example output (illustrative only)
+Good evening, Team Arth Jewels! Today our team developed six new gifting concepts, completed a product shoot covering 15 video concepts, shortlisted three creators for upcoming production, and submitted five static designs for internal quality review. These activities support our upcoming creative testing and campaign preparation. Regards, Team The Urban Media.
+Report review must remove private staff information, costs, internal QC feedback and cross-brand data. WhatsApp delivery is deferred until supported capabilities and permissions are verified; copy/export is the V1 fallback.
+[Heading1] 12. Workflow rules and automation triggers
+Business rules must run server-side. V1 implements reliable handovers and approved reporting; more advanced AI and external notifications are staged behind permissions and feature flags.
+Trigger
+Automated action
+Guard / exception
+Requirement approved
+Create initial creative/task records and notify lead.
+Validate approved scope and idempotency key.
+Concept approved
+Route to talent/shoot, editor or designer.
+Required fields + correct creative type.
+Talent confirmed
+Update shoot readiness and call sheet.
+Check overlap, budget, rights and availability.
+Shoot completed / footage ready
+Create editing task per usable creative.
+Incomplete outputs remain blocked.
+Draft submitted
+Create QC review of exact version.
+No duplicate QC task for same version.
+QC rejected
+Reopen creator task, attach defects, notify owner.
+Approval invalidated for rejected version.
+QC approved
+Create client approval or final delivery task.
+Check required outputs and rights.
+Delivery recorded
+Update monthly plan counts and verified event.
+One delivered count per deliverable.
+Deadline approaching / missed
+Send reminder then escalation to lead/ops.
+Calendar-aware; suppress duplicates.
+Daily cutoff
+Draft brand updates, surface missing activity.
+Only verified events, latest approved context.
+Approved report / send due
+Queue outbound send, track outcome.
+Consent, current version and configured channel.
+Workflow failure
+Retry with backoff; dead-letter queue and alert.
+Never silently bypass gate or repeat side effect.
+[Heading2] State transition safeguards
+Every transition validates the current state, role, required inputs and dependent approvals within a transaction. The system records actor, source state, destination, time, reason and correlation ID. Concurrent updates should detect a stale version and require refresh. Failed side effects are retryable independently of committed status.
+[Heading1] 13. Lifecycle and exception management
+Entity
+Allowed states / route
+Requirement
+Draft → Submitted → Approved → In production → Fulfilled → Closed; changes: Revision requested, On hold, Cancelled.
+Creative
+Planned → Ideation → Approved concept → Talent/Shoot or Editing/Design → QC → Client approval (optional) → Delivered → Archived. Blocked/revision/cancelled states can occur as authorised.
+Task
+Not started → Ready → In progress → Submitted → Approved/Completed; Blocked, Revision requested, Cancelled.
+Shoot
+Draft → Scheduled → Ready → In progress → Completed / Partially completed → Closed; Reschedule, Cancelled.
+Talent booking
+Shortlisted → Hold → Confirmed → Attended → Completed; Cancelled / No-show.
+QC review
+Pending → In review → Passed / Rejected; invalidated by changed asset version.
+Report
+Draft → Review pending → Approved → Queued → Sent / Failed; Rejected / Superseded.
+[Heading2] Exception rules
+Exception
+System response and owner
+Missing assets or brief
+Block task; assign requester to supply information; pause or revise due date only by lead.
+Client delay
+Record awaiting client, reminder schedule and escalation; do not misclassify as employee delay.
+Revision after approval
+Create a new revision/version; invalidate dependent approval if affected; retain audit.
+Staff absence / capacity issue
+Lead reallocates queue; preserve prior ownership and work evidence.
+Cancellation or scope reduction
+Ops records reason; cancel dependent open tasks; do not remove incurred expenses or past deliveries.
+Delivery or automation failure
+Mark error, retry safely, alert responsible owner, allow approved manual fallback.
+Completion is a business event, not just a status click. Required evidence, checks and approvals must exist before completion. “Blocked” requires blocker reason, owner and resolution target.
+[Heading1] 14. Data requirements and relationships
+Proposed relational model. Use immutable internal UUIDs, unique human-readable IDs, timestamps, owner IDs, soft archival and row-level authorisation. Monetary amounts use decimal with currency, dates use UTC storage and IST display.
+Entity / keys
+Key attributes and relationships
+users, roles, memberships
+user_id, role_id, department_id, brand_id; account and membership status; role grants.
+brands, brand_assets
+brand_id; guidelines, contact references, approved assets, effective versions. 1:M assets.
+deliverable_plans
+plan_id, brand_id, month, format, planned quantity, target and carryover policy.
+requirements, creatives
+requirement_id FK brand; creative_id FK requirement; type, status, product, priority, deadline, approved brief version.
+concept_versions
+version_id FK creative; hook/script/copy, references, offer version, author, approval state.
+tasks, task_dependencies
+task_id FK creative/requirement/shoot; department, owner, reviewer, estimate, dates, version; dependency edges.
+talents, talent_bookings
+talent_id; restricted contacts, profile, rights; booking_id FK talent and shoot; schedule, approved fee/status.
+shoots, shoot_creatives
+shoot_id; plan, readiness, producer, time, location, budget; M:M with creatives.
+expense_records
+expense_id FK shoot/booking; amount, category, evidence, approval and payment reference.
+asset_versions
+asset_id FK creative; immutable version, external path, checksum if available, dimensions, type, uploader.
+approvals, qc_reviews
+approval_id, resource type/id/version, reviewer, checklist, decision and feedback.
+deliveries, activities
+delivery_id FK creative/asset; recipient and evidence; activity event links to originating resource and brand.
+All relationships shall use foreign keys where applicable. Shared shoot membership is explicitly authorised; a report for one brand shall not leak another brand’s work. A unique delivery key prevents duplicates in counts.
+[Heading1] 15. Data integrity, events and reporting schema
+Entity / keys
+Key attributes and relationships
+client_contacts
+contact_id, brand_id, channel, verified destination, consent status/source/date, preference and active flag.
+report_drafts
+report_id, brand_id, reporting_date, reporting_window, version, factual snapshot, generated text, state, reviewer.
+report_activity_links
+report_id FK, activity_id FK, claim/reference grouping; provenance for drafted facts.
+notification_outbox
+message_id, type, recipient, resource/version, schedule, idempotency key, retry count, status, last error.
+audit_events
+event_id, actor_id, action, entity_type/id, before/after or change summary, UTC timestamp, request/correlation ID.
+automation_runs
+run_id, workflow/version, trigger_event, status, retry count, started/ended, correlation ID.
+capacity_calendar
+user_id, working date, available hours, approved leave, capacity override; department skill tags.
+settings
+scope, setting_key, value, version, approver; calendar, escalation, routing, retention policies.
+[Heading2] Data quality rules
+Required foreign keys and valid enum states; enforce unique human ID and idempotency key. No orphan approvals or deliveries.
+Approvals reference immutable versions. Change to an approved brief or asset marks downstream approval stale where impact exists.
+Operational events are append-only for standard users. Correct errors using compensating events, not edits to historical records.
+Store only required personal information. Keep sensitive talent documents separate with restricted permission and retention policy.
+Monthly totals count unique delivered creatives by brand, type and attributed reporting period; documented carryover rules apply.
+[Heading2] Event payload (illustrative)
+creative.qc_passed: event_id, event_type, occurred_at, actor_id, brand_id, creative_id, asset_version_id, approval_id, correlation_id, schema_version. Consumers validate schema, authorisation and deduplicate by event_id. Expensive work runs asynchronously via the outbox.
+[Heading1] 16. Proposed system architecture and interfaces
+Use a responsive web application with a single operational database and an automation layer. The named products are proposals, not verified deployed services. Validate pricing, capacity and integration capabilities in a technical spike before committing.
+Layer
+Proposed implementation and responsibility
+Web application
+Lovable or equivalent frontend builder, with accessible navigation, role-specific views, forms, boards, calendars, reports and admin settings.
+Backend / data
+Supabase PostgreSQL and Auth or equivalent; explicit row-level security, database constraints, server functions and transactions.
+Automation
+n8n or equivalent runner; schedule, consume events, notify, retry and log; service credentials kept server-side.
+AI
+OpenAI API or approved model; structured draft outputs, contextual retrieval, citations to activity IDs, validation and review.
+Asset storage
+Google Drive links or approved object storage; enforce authorised access, expiry/revocation and version references.
+Communication
+Approved email/WhatsApp Business channel; consent, template eligibility, supported recipients, delivery receipts and fallback export.
+Observability
+Application logs, audit trail, workflow runs, failed sends, errors and alerts; no secrets or unnecessary personal data in logs.
+[Heading2] Interface contracts (proposed)
+Action
+Expected behavior
+POST /requirements
+Validate, create draft with owner; return ID and version.
+POST /tasks/{id}/transition
+Require expected version, target state and reason/evidence; reject unauthorized or stale updates.
+POST /assets/{id}/submit; POST /reviews/{id}/decision
+Create version-specific submission and decision; emit event.
+POST /reports/generate; POST /reports/{id}/approve
+Draft from verified activity IDs; approve exact version.
+POST /reports/{id}/queue
+Validate approved version and recipient/channel; create deduplicated outbound item.
+These are logical API contracts, not existing endpoints. Implementation may use protected database functions or REST. No external ad integration is required.
+[Heading1] 17. AI guardrails and non-functional requirements
+ID / priority
+The system shall…
+Acceptance criterion
+NFR-01 / P0
+Enforce HTTPS, individual authentication, row-level security, restricted secrets and revocable access.
+Cross-role and cross-brand negative tests pass; no keys in browser or logs.
+NFR-02 / P0
+AI drafts only from permitted data; isolate brand retrieval, treat retrieved text as untrusted, validate structured output.
+Prompt injection in a reference cannot trigger access or external sends.
+NFR-03 / P0
+Require human approval for external messages, budget exceptions, bookings and final creative approval.
+AI cannot execute privileged steps or change approvals directly.
+NFR-04 / P0
+Protect personal information and private commercials; apply approved retention and deletion/archival procedures.
+Restricted fields are absent from unauthorised responses and client exports.
+NFR-05 / P1
+Target common screen loads ≤3 seconds p95 and normal updates ≤2 seconds p95 under 25 concurrent pilot users, excluding external AI/upload calls.
+Load test documents measured latency and tested dataset.
+NFR-06 / P1
+Target 99.5% availability during working hours; daily backup; proposed RPO 24h and RTO 8h.
+Restore rehearsal verifies data and records actual recovery time.
+NFR-07 / P0
+Support responsive desktop and mobile browsers, keyboard navigation, readable labels and error feedback.
+Pilot tasks completed on desktop and mobile viewport without clipped controls.
+NFR-08 / P0
+Handle outages with saved drafts, retry/backoff, failure visibility and manual export fallback.
+Failed AI/send call does not lose underlying work or produce duplicate delivery.
+NFR-09 / P1
+Maintain configurable workflow rules and documented setup; use feature flags for external integrations.
+Lead can adjust calendars and reminder rules without source-code changes.
+Targets above are engineering proposals. Security, backup, and performance must be verified before production use. Avoid using AI summaries as sole evidence for performance or personnel decisions.
+[Heading1] 18. Verification and user acceptance
+P0 = required for competition pilot and safe core workflow; P1 = next increment after successful pilot. Requirements remain traceable to test cases. UAT uses anonymised or permissioned pilot data.
+Test ID / links
+Scenario and pass criteria
+UAT-01 / FR-01–02
+Invite employee; verify only permitted records. Client A cannot access B even via direct API. Deactivate employee and verify access revoked.
+UAT-02 / FR-03–08
+Approve brief with 10 videos + 5 statics; exactly 15 records; missing fields rejected; archive brand prevents new tasks.
+UAT-03 / FR-09–14
+Approve video concept and static brief. Correct paths only; reject one, revise, approve; versions preserved.
+UAT-04 / FR-15–20
+Attempt conflicting booking; block or approved override. Missing rights prevent final delivery.
+UAT-05 / FR-21–27
+Plan shoot; incomplete checklist blocks Ready; capture 8 of 10 videos, only eight eligible for handover.
+UAT-06 / FR-28–39
+Assign editor/design tasks, submit v1, reject, submit v2; history intact, output size validation works.
+UAT-07 / FR-40–44
+Approve QC exact version; client requests change; approval invalidates. Deliver corrected version; count once.
+UAT-08 / FR-45–50
+Filter by brand/dept, reassign overdue work; totals reconcile; blocked reason and audit retained.
+UAT-09 / FR-51–56
+Generate client report from verified event IDs; prevent cross-brand data, no fake work; approve and export; simulated send failure retries once safely.
+UAT-10 / NFR-01–09
+Verify permissions, audit, AI injection isolation, external outage, performance target and backup restore as applicable.
+[Heading2] Release gates
+All P0 tests pass with no critical security or data integrity issues. Management reviews sample client reports and approvals, confirms role permissions and signed-off workflow rules. Document unresolved P1 items and the production go/no-go decision.
+[Heading1] 19. Pilot plan, evidence and open decisions
+[Heading2] Implementation sequence
+Phase
+Deliverables and exit gate
+1. Baseline + design
+Select one or two brands and a small cross-functional pilot team. Map actual processes, roles, data fields, baseline and approve scope.
+2. Core workflow
+Build login, brands, tasks, concept approval, talent/shoot, edit/design, QC and delivery. Verify routing, permissions and evidence.
+3. Client value tracker
+Capture activity events, produce AI-assisted drafts, preview/approve/export, test no-activity handling.
+4. Pilot + competition
+Run comparable real work with consent; record before/after effort and quality, capture logs and prepare reproducible demonstration.
+5. Rollout
+Resolve defects, train department leads, validate security/backups; expand brands; then enable approved communications and advanced AI.
+[Heading2] Measurement protocol
+Measure several comparable workdays before and during pilot; record task count/complexity, coordination time, reporting time, review/correction effort, missed deadlines and QC pass rates. Time saved (%) = (baseline minutes − pilot minutes) / baseline minutes × 100. Report raw times and sample size, not projected savings as achieved results. Keep anonymised screenshots, activity history and timing logs for the Lazy Olympics.
+[Heading2] Decisions required before build
+Decision
+Owner / status
+Actual teams, roles, headcount and approval hierarchy; client approval rules.
+Operations / Pending
+Monthly deliverable definitions, working calendar, cutoff, escalation SLA and revision policy.
+Operations / Pending
+Talent rates, spend limits, rights evidence and access rules.
+Management / Pending
+Existing file storage, approved AI model, tool budget, hosting, retention and backups.
+Technical + management / Pending
+Communication channel, client consent, recipient mapping and permitted delivery method.
+Operations / Pending
+Closing principle: one requirement, one accountable owner at each stage, one verified source of truth. Zero Chaos. Zero Friction. Infinite Efficiency.
