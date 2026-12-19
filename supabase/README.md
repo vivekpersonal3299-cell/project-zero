@@ -2,6 +2,7 @@
 
 - `migrations/`: ordered SQL. Schema, RLS, transition engine. Applied in filename order.
 - `seed/seed.sql`: reference data (departments, settings placeholders, feature flags).
+- `functions/`: Edge Functions (Deno). `admin-invite` sends invites using the service role after checking that the caller is an admin.
 - `tests/`: Vitest + **PGlite** (Postgres in WASM). Runs every migration on a fresh database per test file, with no Docker needed.
 
 ```powershell
@@ -13,9 +14,14 @@ npm run test:db
 ## Applying to a real Supabase project (once D4 is decided)
 1. Install the Supabase CLI and run `supabase init` here. Keep the existing `migrations/` and `seed/` folders.
 2. `supabase link --project-ref <ref>` and then `supabase db push`.
-3. Run the seed: `psql "$DATABASE_URL" -f seed/seed.sql` (or set it as the CLI seed file).
+3. Deploy functions: `supabase functions deploy admin-invite`, and set `APP_ORIGIN` with `supabase secrets set`.
+4. Run the seed: `psql "$DATABASE_URL" -f seed/seed.sql` (or set it as the CLI seed file).
 
 ## Rules for new migrations
 - Every new table: `enable row level security` plus explicit policies, and a negative test.
 - Status columns change only through `public.transition()`. Register the entity in `entity_registry` and its rules in `state_transitions`.
 - No UPDATE/DELETE on history tables. Fix mistakes with new correcting events.
+
+## User lifecycle (Phase 1)
+Admin invites (Edge Function) → profile `invited` (auth trigger) → user sets password → `accept_invite()` → `active`.
+`admin_set_user_status(user, 'deactivated', reason)` cuts access at once, because every access check needs an active profile. It also queues `auth.revoke_sessions`, which the worker turns into a Supabase Auth ban, so the person is signed out everywhere.

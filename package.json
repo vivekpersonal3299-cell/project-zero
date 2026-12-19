@@ -2,15 +2,22 @@
   "name": "project-zero",
   "private": true,
   "version": "0.0.0",
-  "description": "PROJECT ZERØ — creative agency operations system",
-  "workspaces": ["apps/web", "supabase", "workers"],
-  "engines": { "node": ">=22" },
+  "description": "PROJECT ZER\u00c3\u02dc \u00e2\u20ac\u201d creative agency operations system",
+  "workspaces": [
+    "apps/web",
+    "supabase",
+    "workers"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "npm run dev -w apps/web",
     "build": "npm run build --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
-    "test:db": "npm run test -w supabase"
+    "test:db": "npm run test -w supabase",
+    "check:secrets": "node scripts/check-no-secrets.mjs"
   }
 }

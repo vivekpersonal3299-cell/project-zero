@@ -1,40 +1,86 @@
+import type { ReactNode } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider, useAuth } from './auth/AuthContext';
 import { supabaseConfigured } from './lib/supabase';
-
-const flow = [
-  'Brand brief',
-  'Approved concept',
-  'Talent & shoot',
-  'Edit / design',
-  'QC',
-  'Client approval',
-  'Delivery',
-  'Client value update',
-];
+import { hasAnyRole, navFor } from './lib/access';
+import type { Role } from './lib/types';
+import { Shell } from './components/Shell';
+import { Centered } from './components/ui';
+import { LoginPage } from './pages/LoginPage';
+import { SetPasswordPage } from './pages/SetPasswordPage';
+import { QueuePage } from './pages/QueuePage';
+import { BrandsPage } from './pages/BrandsPage';
+import { UsersPage } from './pages/UsersPage';
 
 export function App() {
+  if (!supabaseConfigured) return <NotConfigured />;
   return (
-    <main className="shell">
-      <header>
+    <AuthProvider>
+      <BrowserRouter>
+        <AppRoutes />
+      </BrowserRouter>
+    </AuthProvider>
+  );
+}
+
+function AppRoutes() {
+  const { loading, session, access } = useAuth();
+  if (loading) return <Centered>Loading…</Centered>;
+
+  return (
+    <Routes>
+      <Route path="/set-password" element={<SetPasswordPage />} />
+      {!session ? (
+        <Route path="*" element={<LoginPage />} />
+      ) : access?.status !== 'active' || navFor(access.roles).length === 0 ? (
+        <Route path="*" element={<NoAccess status={access?.status} />} />
+      ) : (
+        <Route element={<Shell />}>
+          <Route index element={<QueuePage />} />
+          <Route path="brands" element={<RequireRole roles={['admin', 'ops_manager']}><BrandsPage /></RequireRole>} />
+          <Route path="admin/users" element={<RequireRole roles={['admin']}><UsersPage /></RequireRole>} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      )}
+    </Routes>
+  );
+}
+
+/** Hides screens a role has no use for. The database is what actually enforces access. */
+function RequireRole({ roles, children }: { roles: Role[]; children: ReactNode }) {
+  const { access } = useAuth();
+  return hasAnyRole(access?.roles ?? [], roles) ? <>{children}</> : <Navigate to="/" replace />;
+}
+
+function NoAccess({ status }: { status?: string }) {
+  const { signOut } = useAuth();
+  const message =
+    status === 'invited'
+      ? 'Your invite has not been completed. Open the link in your invite email to set a password.'
+      : status === 'deactivated'
+        ? 'This account has been deactivated. Contact your admin if this is a mistake.'
+        : 'Your account has no access yet. Ask an admin to assign you a role.';
+  return (
+    <Centered>
+      <div className="card stack">
+        <h1>No access</h1>
+        <p>{message}</p>
+        <button type="button" onClick={signOut}>Sign out</button>
+      </div>
+    </Centered>
+  );
+}
+
+function NotConfigured() {
+  return (
+    <Centered>
+      <div className="card stack">
         <h1>PROJECT ZERØ</h1>
-        <p className="tag">Zero Chaos. Zero Friction. Infinite Efficiency.</p>
-      </header>
-
-      <section aria-labelledby="status">
-        <h2 id="status">Phase 0 skeleton</h2>
         <p>
-          Backend:{' '}
-          <strong>{supabaseConfigured ? 'Supabase configured' : 'not configured — copy .env.example to apps/web/.env.local'}</strong>
+          The backend is not configured. Copy <code>.env.example</code> to <code>apps/web/.env.local</code> and set
+          <code> VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code>.
         </p>
-      </section>
-
-      <section aria-labelledby="flow">
-        <h2 id="flow">Primary creative flow</h2>
-        <ol className="flow">
-          {flow.map((step) => (
-            <li key={step}>{step}</li>
-          ))}
-        </ol>
-      </section>
-    </main>
+      </div>
+    </Centered>
   );
 }

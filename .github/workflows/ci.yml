@@ -21,5 +21,14 @@ jobs:
         run: npm run test:db
       - name: Worker tests
         run: npm test -w workers
+      - name: Web unit tests
+        run: npm test -w apps/web
       - name: Build web app
         run: npm run build -w apps/web
+      - name: No secrets in browser code (NFR-01)
+        run: npm run check:secrets
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Edge Functions
+        run: deno check supabase/functions/*/index.ts

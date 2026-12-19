@@ -19,6 +19,7 @@ npm install
 npm run test:db       # migrations + RLS + transition engine tests
 npm test              # all tests
 npm run dev           # web app on http://localhost:5173
+npm run check:secrets # no server keys in browser code
 ```
 
 To connect a backend, copy `.env.example` to `apps/web/.env.local` and fill in the Supabase URL and anon key.
@@ -29,4 +30,5 @@ To connect a backend, copy `.env.example` to `apps/web/.env.local` and fill in t
 - [Decision log](docs/DECISIONS.md) · [ADRs](docs/adr) · [Traceability](docs/TRACEABILITY.md) · [Baseline logging](docs/baseline/README.md)
 
 ## Status (19 Dec 2026)
-**Phase 0 in progress.** Repo skeleton, foundation schema and transition-engine spike are in place and tested. Waiting on decisions D1–D8.
+- **Phase 0:** skeleton, foundation schema and transition-engine spike done. Still waiting on decisions D1–D8, a real Supabase project, and baseline time logging.
+- **Phase 1 (Foundation):** user lifecycle (invite → accept → deactivate with session revocation), last-admin protection, generic audit, optimistic concurrency, task model with owner/reviewer/lead visibility, separation of duties, dependencies and blocked handling. Web shell: sign-in, set password, role-based navigation, My queue, Brands, Users & roles. **UAT-01 passes at database level.** Screens beyond the login page need a real backend to check.

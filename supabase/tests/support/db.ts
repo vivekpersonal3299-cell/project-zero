@@ -26,16 +26,29 @@ export type Role =
   | 'admin' | 'ops_manager' | 'dept_lead' | 'ideation' | 'talent_manager'
   | 'producer' | 'editor' | 'designer' | 'qc_reviewer' | 'client';
 
-/** Insert a user directly (as superuser) — test fixture only. */
+/** Create a login + profile the way an invite does (auth trigger), then set status/roles. */
 export async function createUser(
   db: PGlite,
-  opts: { name: string; roles: Role[]; brands?: string[]; status?: 'active' | 'deactivated' },
+  opts: {
+    name: string;
+    roles: Role[];
+    brands?: string[];
+    status?: 'invited' | 'active' | 'deactivated';
+    department?: string; // department code, e.g. 'EDIT'
+  },
 ): Promise<string> {
   const id = randomUUID();
-  await db.query('insert into auth.users (id, email) values ($1, $2)', [id, `${id}@test.local`]);
+  await db.query('insert into auth.users (id, email, raw_user_meta_data) values ($1, $2, $3)', [
+    id,
+    `${id}@test.local`,
+    JSON.stringify({ full_name: opts.name }),
+  ]);
   await db.query(
-    'insert into public.profiles (user_id, human_id, full_name, status) values ($1, $2, $3, $4)',
-    [id, `U-${id.slice(0, 8)}`, opts.name, opts.status ?? 'active'],
+    `update public.profiles
+        set status = $2,
+            department_id = (select id from public.departments where code = $3)
+      where user_id = $1`,
+    [id, opts.status ?? 'active', opts.department ?? null],
   );
   for (const role of opts.roles) {
     await db.query('insert into public.user_roles (user_id, role) values ($1, $2)', [id, role]);

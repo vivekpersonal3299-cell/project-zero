@@ -1,0 +1,37 @@
+import type { Role, TransitionRule } from './types';
+
+export interface NavItem {
+  path: string;
+  label: string;
+}
+
+const STAFF: Role[] = ['admin', 'ops_manager', 'dept_lead', 'ideation', 'talent_manager', 'producer', 'editor', 'designer', 'qc_reviewer'];
+
+const NAV: Array<NavItem & { roles: Role[] }> = [
+  { path: '/', label: 'My queue', roles: STAFF },
+  { path: '/brands', label: 'Brands', roles: ['admin', 'ops_manager'] },
+  { path: '/admin/users', label: 'Users & roles', roles: ['admin'] },
+];
+
+/**
+ * Navigation for a set of roles. This only decides what to SHOW;
+ * the database enforces what each user can actually read or change.
+ */
+export function navFor(roles: readonly Role[]): NavItem[] {
+  return NAV.filter((item) => item.roles.some((r) => roles.includes(r))).map(({ path, label }) => ({ path, label }));
+}
+
+export function hasAnyRole(roles: readonly Role[], wanted: readonly Role[]): boolean {
+  return wanted.some((r) => roles.includes(r));
+}
+
+/** Next steps to offer as buttons. The server re-checks role, ownership and guards. */
+export function nextSteps(rules: readonly TransitionRule[], entity: string, status: string, roles: readonly Role[]) {
+  return rules.filter(
+    (r) => r.entity === entity && r.from_state === status && r.to_state !== 'blocked' && hasAnyRole(roles, r.allowed_roles),
+  );
+}
+
+export function label(state: string): string {
+  return state.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
+}

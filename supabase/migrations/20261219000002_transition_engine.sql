@@ -7,8 +7,11 @@
 -- Entity tables must have: id uuid, brand_id uuid, status text, version int, updated_at timestamptz.
 
 create table public.entity_registry (
-  entity      text primary key,
-  table_name  regclass not null unique
+  entity         text primary key,
+  table_name     regclass not null unique,
+  -- Optional finer visibility than brand membership: fn(p_id uuid) returns boolean.
+  -- Callers who cannot see the record get "not found", never a version or rule error.
+  visibility_fn  regproc
 );
 
 create table public.state_transitions (
@@ -49,12 +52,15 @@ declare
   v_version  integer;
   v_brand    uuid;
   v_rule     public.state_transitions%rowtype;
+  v_visfn    regproc;
+  v_visible  boolean := true;
 begin
   if v_actor is null or not app.is_active_user() then
     raise exception 'not authenticated' using errcode = '28000';
   end if;
 
-  select table_name into v_table from public.entity_registry where entity = p_entity;
+  select table_name, visibility_fn into v_table, v_visfn
+  from public.entity_registry where entity = p_entity;
   if v_table is null then
     raise exception 'unknown entity %', p_entity using errcode = '22023';
   end if;
@@ -63,8 +69,12 @@ begin
     into v_from, v_version, v_brand
     using p_id;
 
-  -- Same error for "missing" and "not yours" so other brands' IDs are not revealed.
-  if v_from is null or not app.is_brand_member(v_brand) then
+  if v_from is not null and v_visfn is not null then
+    execute format('select %s($1)', v_visfn) into v_visible using p_id;
+  end if;
+
+  -- Same error for "missing" and "not yours" so other people's record IDs are not revealed.
+  if v_from is null or not app.is_brand_member(v_brand) or not coalesce(v_visible, false) then
     raise exception '% % not found', p_entity, p_id using errcode = 'P0002';
   end if;
 
