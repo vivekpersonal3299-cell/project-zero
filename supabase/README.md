@@ -36,3 +36,11 @@ After approval, only `revise_requirement()` can change scope. It records who, wh
 - `review_concept` records the decision (feedback required to reject) and, on approval, routes work through `route_approved_concept`.
 - `revise_concept` starts version n+1 after a rejection or a send-back; `withdraw_concept_approval` cancels unstarted downstream work.
 - `search_concepts` powers the library. A change to an offer asset sends approved and submitted concepts to `change_requested`.
+
+## Shoot and talent flow (Phase 4)
+- `create_shoot` plans a shoot and links approved shoot-route creatives (one live shoot per creative). `set_checklist_item` and `mark_shoot_ready` gate readiness; changing the plan of a Ready shoot sends it back to Planned.
+- Talent: `create_talent_requirement` → `create_booking_hold` → `confirm_booking` (overlaps blocked unless operations override with a reason) → check in. Cancelling, a no-show or `replace_booking` reopens the requirement.
+- `record_capture` logs takes and footage per creative; `complete_shoot` hands only creatives with usable takes and a footage link to editing (`release_edit_task`). `submit_late_footage` covers footage that arrives afterwards. An editing task cannot become Ready without a release.
+- Expenses: `record_expense`, `approve_overspend`, `shoot_cost_summary`. `creative_rights_gaps` is ready for the Phase 6 delivery gate.
+- Shoots span brands, so they use their own state checks; talent bookings use the transition engine.
+

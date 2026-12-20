@@ -7,11 +7,16 @@ export interface NavItem {
 
 const STAFF: Role[] = ['admin', 'ops_manager', 'dept_lead', 'ideation', 'talent_manager', 'producer', 'editor', 'designer', 'qc_reviewer'];
 
+/** People who plan shoots and work with talent (D1 placeholder). */
+const SHOOT_TEAM: Role[] = ['admin', 'ops_manager', 'producer', 'dept_lead', 'talent_manager'];
+
 const NAV: Array<NavItem & { roles: Role[] }> = [
   { path: '/', label: 'My queue', roles: STAFF },
   { path: '/requirements', label: 'Requirements', roles: ['admin', 'ops_manager', 'dept_lead', 'ideation'] },
   { path: '/ideation', label: 'Ideation', roles: ['admin', 'ops_manager', 'dept_lead', 'ideation'] },
   { path: '/library', label: 'Library', roles: STAFF },
+  { path: '/shoots', label: 'Shoots', roles: SHOOT_TEAM },
+  { path: '/talent', label: 'Talent', roles: SHOOT_TEAM },
   { path: '/brands', label: 'Brands', roles: ['admin', 'ops_manager'] },
   { path: '/admin/users', label: 'Users & roles', roles: ['admin'] },
 ];

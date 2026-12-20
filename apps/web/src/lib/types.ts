@@ -226,3 +226,143 @@ export interface LibraryRow {
   headline: string;
   version_no: number;
 }
+
+// ---- Phase 4: talent and shoots ----------------------------------------------
+export type ShootStatus = 'planned' | 'ready' | 'completed' | 'cancelled';
+export type ShootCreativeStatus = 'planned' | 'captured' | 'open' | 'reshoot' | 'removed';
+export type BookingStatus = 'hold' | 'confirmed' | 'cancelled' | 'replaced' | 'attended' | 'no_show';
+export type ExpenseStatus = 'within_budget' | 'pending_approval' | 'escalated' | 'approved_overspend';
+
+export interface ShootRow {
+  id: string;
+  human_id: string;
+  title: string;
+  location: string;
+  starts_at: string;
+  ends_at: string;
+  producer_id: string;
+  status: ShootStatus;
+  ready_override_reason: string | null;
+  ready_override_at: string | null;
+  plan_revision: number;
+  completed_at: string | null;
+  completion_notes: string | null;
+  cancel_reason: string | null;
+  version: number;
+  created_by: string;
+}
+
+export interface ShootCreativeRow {
+  id: string;
+  shoot_id: string;
+  creative_id: string;
+  brand_id: string;
+  status: ShootCreativeStatus;
+  captured_takes: number | null;
+  usable_takes: number | null;
+  footage_url: string | null;
+  missing_shots: string | null;
+  notes: string | null;
+  reshoot_of_id: string | null;
+  reshoot_reason: string | null;
+}
+
+export interface ChecklistItemRow {
+  id: string;
+  shoot_id: string;
+  code: string;
+  label: string;
+  mandatory: boolean;
+  done: boolean;
+  note: string | null;
+}
+
+export interface ShootConflictRow {
+  kind: 'producer' | 'crew' | 'location' | 'talent';
+  detail: string;
+  other_shoot_id: string;
+  other_human_id: string;
+  other_starts_at: string;
+  other_ends_at: string;
+}
+
+export interface TalentRow {
+  id: string;
+  human_id: string;
+  display_name: string;
+  category: string;
+  city: string | null;
+  languages: string[];
+  skills: string[];
+  brand_fit: string[];
+  portfolio_url: string | null;
+  status: 'active' | 'inactive';
+  version: number;
+}
+
+export interface TalentPrivateRow {
+  talent_id: string;
+  contact_phone: string | null;
+  contact_email: string | null;
+  rate_amount: number | null;
+  rate_currency: string;
+  agreement_ref: string | null;
+  notes: string | null;
+}
+
+export interface TalentRequirementRow {
+  id: string;
+  human_id: string;
+  brand_id: string;
+  requirement_id: string;
+  shoot_id: string;
+  role: string;
+  quantity: number;
+  needed_from: string;
+  needed_to: string;
+  budget: number | null;
+  usage_required: boolean;
+  usage_territory: string | null;
+  usage_media: string[];
+  status: 'open' | 'fulfilled' | 'cancelled';
+  version: number;
+}
+
+export interface BookingRow {
+  id: string;
+  human_id: string;
+  brand_id: string;
+  requirement_id: string;
+  shoot_id: string;
+  talent_id: string;
+  starts_at: string;
+  ends_at: string;
+  status: BookingStatus;
+  version: number;
+  checked_in_at: string | null;
+}
+
+export interface ExpenseRow {
+  id: string;
+  shoot_id: string;
+  category: string;
+  description: string;
+  approved_amount: number;
+  actual_amount: number | null;
+  variance: number;
+  currency: string;
+  attachment_url: string | null;
+  explanation: string | null;
+  status: ExpenseStatus;
+  version: number;
+}
+
+export interface RightsExpiryRow {
+  rights_id: string;
+  talent_name: string;
+  brand_code: string;
+  territory: string;
+  rights_end: string;
+  days_left: number;
+  state: 'expired' | 'expiring';
+}

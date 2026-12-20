@@ -90,3 +90,16 @@ details.card > summary { margin-bottom: 0.75rem; cursor: pointer; }
 .versions details[open] > summary { margin-bottom: 0.6rem; }
 label.check { display: flex; align-items: center; gap: 0.4rem; }
 fieldset legend { font-weight: 600; padding: 0 0.3rem; }
+
+/* Phase 4: shoots, talent, costs */
+.pill.sh-ready, .pill.sc-captured, .pill.bk-confirmed, .pill.bk-attended, .pill.ex-within_budget, .pill.ex-approved_overspend { background: #dcfce7; }
+.pill.sh-planned, .pill.sc-planned, .pill.bk-hold, .pill.ex-pending_approval { background: #fff4d6; }
+.pill.sh-completed { background: #e0e7ff; }
+.pill.sh-cancelled, .pill.sc-reshoot, .pill.bk-cancelled, .pill.bk-no_show, .pill.ex-escalated { background: #fde2e1; color: var(--danger); }
+.pill.sc-open, .pill.bk-replaced { background: #eceff3; }
+.notice { background: #e8f5e9; border: 1px solid #a5d6a7; border-radius: 8px; padding: 0.5rem 0.9rem; }
+ul.plain { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.35rem; }
+.picklist { display: flex; flex-direction: column; gap: 0.3rem; max-height: 14rem; overflow: auto; }
+.pre { white-space: pre-wrap; }
+button.link { background: none; border: none; color: var(--accent, #2457d6); padding: 0; cursor: pointer; text-decoration: underline; }
+button.danger { background: var(--danger); color: #fff; }

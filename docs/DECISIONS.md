@@ -36,9 +36,27 @@ Placeholder values live in `supabase/seed/seed.sql` (`settings` table), so chang
 | Who sees a concept | Approved: all brand staff. Other states: writers, ops, admin and owners of tasks on that creative | `app.can_see_concept()` |
 | Library date | Approval date for approved concepts, otherwise the date started (India time) | `search_concepts()` |
 
+## Placeholders added in Phase 4 (change when D1 / D3 are answered)
+| Rule | Placeholder used | Where |
+|---|---|---|
+| Who runs a shoot | Admin, Ops, the shoot's producer or creator, and the production lead. Another producer can see a shoot but not change it | `app.can_run_shoots()`, `app.can_edit_shoot()` |
+| Readiness checklist | Eight items (setting `shoot_checklist`); all mandatory except props | `app.checklist_template()` |
+| Ready override | Operations or admin only, with a reason that is recorded | `mark_shoot_ready()` |
+| Who manages talent | Admin, Ops, talent manager. Producers can raise needs and place holds, not confirm | `app.can_manage_talent()`, `app.can_plan_talent()` |
+| Who sees contact, rate and agreement | Same as who manages talent | `talent_private` policy |
+| Booking override | An overlapping confirmation needs operations or admin and a reason | `confirm_booking()` |
+| Fees above the requirement budget | Need operations or admin | `set_booking_fees()` |
+| Rights warning window | 30 days (setting `rights_expiry_warning_days`) | `expiring_rights()` |
+| Expense tolerance | 10 % over the approved amount; beyond that with no explanation it escalates to admin | setting `expense_policy` |
+| Overspend approval limit | Ops up to ₹50,000 over; above that only admin | setting `expense_policy` |
+| Who sets approved amounts | Operations and admin only. Producers record actuals, receipts and explanations | `record_expense()` |
+| Who sees costs | Admin, Ops and the shoot's producer. Crew and other brands never | `app.can_see_costs()` |
+| Edit hand-over | Only creatives with usable takes and a footage link, and an approved brief; the rest stay open | `release_edit_task()`, `complete_shoot()` |
+
 ## Change history
 | Date | Change | By |
 |---|---|---|
 | 2026-12-19 | Log created with defaults for Phase 0 | Dev team |
 | 2026-12-20 | Phase 2 placeholders listed above | Dev team |
 | 2026-12-20 | Phase 3 placeholders listed above | Dev team |
+| 2026-12-22 | Phase 4 placeholders listed above | Dev team |
