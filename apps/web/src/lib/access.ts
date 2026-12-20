@@ -9,6 +9,7 @@ const STAFF: Role[] = ['admin', 'ops_manager', 'dept_lead', 'ideation', 'talent_
 
 const NAV: Array<NavItem & { roles: Role[] }> = [
   { path: '/', label: 'My queue', roles: STAFF },
+  { path: '/requirements', label: 'Requirements', roles: ['admin', 'ops_manager', 'dept_lead', 'ideation'] },
   { path: '/brands', label: 'Brands', roles: ['admin', 'ops_manager'] },
   { path: '/admin/users', label: 'Users & roles', roles: ['admin'] },
 ];

@@ -13,16 +13,32 @@ let deactivated: string;
 
 type Tx = Transaction | PGlite;
 
+/** Offer + product per brand, so requirements can pass the approval gate. */
+const fixtures: Record<string, { offer: string; product: string }> = {};
+
+async function addFixtures(brand: string) {
+  const offer = await db.query<{ id: string }>(
+    "insert into public.brand_assets (brand_id, kind, name) values ($1, 'offer', 'Festive 20% off') returning id", [brand]);
+  const product = await db.query<{ id: string }>(
+    "insert into public.brand_assets (brand_id, kind, name) values ($1, 'product', 'Gold chain') returning id", [brand]);
+  fixtures[brand] = { offer: offer.rows[0]!.id, product: product.rows[0]!.id };
+}
+
 async function createRequirement(tx: Tx, brand: string, lines: Record<string, number>, due: string | null = futureDate()) {
+  const fx = fixtures[brand];
   const req = await tx.query<{ id: string; human_id: string; version: number }>(
-    'insert into public.requirements (brand_id, title, due_date) values ($1, $2, $3) returning id, human_id, version',
-    [brand, 'Diwali gifting push', due],
+    `insert into public.requirements (brand_id, title, due_date, objective, brief, offer_asset_id)
+     values ($1, $2, $3, 'Drive gifting sales', 'Show three gifting ideas', $4) returning id, human_id, version`,
+    [brand, 'Diwali gifting push', due, fx?.offer ?? null],
   );
   const row = req.rows[0]!;
   for (const [format, quantity] of Object.entries(lines)) {
     await tx.query('insert into public.requirement_lines (requirement_id, format, quantity) values ($1, $2, $3)', [
       row.id, format, quantity,
     ]);
+  }
+  if (fx) {
+    await tx.query('insert into public.requirement_products (requirement_id, asset_id) values ($1, $2)', [row.id, fx.product]);
   }
   return row;
 }
@@ -40,6 +56,8 @@ beforeAll(async () => {
   brandA = await createBrand(db, 'ARTH');
   brandB = await createBrand(db, 'OTHER');
   archived = await createBrand(db, 'OLD', 'archived');
+  await addFixtures(brandA);
+  await addFixtures(brandB);
   ops = await createUser(db, { name: 'Ops', roles: ['ops_manager'] });
   leadA = await createUser(db, { name: 'Lead A', roles: ['dept_lead'], brands: [brandA] });
   editorA = await createUser(db, { name: 'Editor A', roles: ['editor'], brands: [brandA] });
@@ -66,7 +84,10 @@ describe('UAT-02 / FR-05–06: requirement intake and expansion', () => {
     ]);
     const statuses = await db.query<{ status: string }>(
       'select distinct status from public.creatives where requirement_id = $1', [req.id]);
-    expect(statuses.rows).toEqual([{ status: 'planned' }]);
+    expect(statuses.rows).toEqual([{ status: 'ideation' }]);
+    const tasks = await db.query<{ n: number }>(
+      "select count(*)::int as n from public.tasks where requirement_id = $1 and status = 'not_started'", [req.id]);
+    expect(tasks.rows[0]!.n).toBe(15);
   });
 
   it('missing due date blocks submission', async () => {

@@ -25,3 +25,8 @@ npm run test:db
 ## User lifecycle (Phase 1)
 Admin invites (Edge Function) → profile `invited` (auth trigger) → user sets password → `accept_invite()` → `active`.
 `admin_set_user_status(user, 'deactivated', reason)` cuts access at once, because every access check needs an active profile. It also queues `auth.revoke_sessions`, which the worker turns into a Supabase Auth ban, so the person is signed out everywhere.
+
+## Requirement flow (Phase 2)
+`save_requirement()` (atomic draft save) → `transition(... 'submitted')` (checks owner, objective, brief, due date, quantity) → `approve_requirement()`.
+If the offer or product is missing or expired, approval sends the requirement back to its requester with a query. Otherwise it expands the approved quantity into creatives, each with one ideation task, and notifies the owner and the ideation leads.
+After approval, only `revise_requirement()` can change scope. It records who, why, before and after, and cancels only creatives whose work has not started.

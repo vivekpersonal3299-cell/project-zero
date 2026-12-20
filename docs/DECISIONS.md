@@ -14,7 +14,19 @@ Placeholder values live in `supabase/seed/seed.sql` (`settings` table), so chang
 | D7 | Client portal in P0, or ops records client approval with evidence? | Management | Pending | Ops records client approval with evidence (`client_portal=false`) | FR-42 scope |
 | D8 | Competition and pilot dates; full plan vs compressed 8-week demo path | Product owner | Pending | Full plan (W0–W17) | Sprint planning |
 
+## Placeholders added in Phase 2 (change when D2 / D1 are answered)
+| Rule | Placeholder used | Where |
+|---|---|---|
+| Carry-over (gap G7) | Unfinished target carries into the next month (`carryover_policy`) | `plan_progress()` reads the setting |
+| Approved month | Month of `approved_at`, India time | `plan_progress()` |
+| Delivered month | Month of `delivered_at`, India time; counted once per creative | `plan_progress()` |
+| First task of each creative | One ideation task, no owner, due on the requirement's due date | `expand_requirement_creatives()` |
+| Who approves requirements and scope changes | Admin and Operations manager only | `state_transitions`, `approve_requirement()`, `revise_requirement()` |
+| Offer validity | An offer whose end date has passed counts as missing | `requirement_approval_gaps()` |
+| Mandatory at submission | Brand, title, objective, brief, due date, a quantity, an active owner | `guard_requirement_submit()` |
+
 ## Change history
 | Date | Change | By |
 |---|---|---|
 | 2026-12-19 | Log created with defaults for Phase 0 | Dev team |
+| 2026-12-20 | Phase 2 placeholders listed above | Dev team |

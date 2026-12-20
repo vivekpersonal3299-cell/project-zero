@@ -4,13 +4,17 @@ import type { TransitionRule } from './types';
 
 describe('navFor', () => {
   it('admins see everything', () => {
-    expect(navFor(['admin']).map((n) => n.path)).toEqual(['/', '/brands', '/admin/users']);
+    expect(navFor(['admin']).map((n) => n.path)).toEqual(['/', '/requirements', '/brands', '/admin/users']);
   });
   it('operations see queue and brands, not user admin', () => {
-    expect(navFor(['ops_manager']).map((n) => n.path)).toEqual(['/', '/brands']);
+    expect(navFor(['ops_manager']).map((n) => n.path)).toEqual(['/', '/requirements', '/brands']);
   });
   it('editors see only their queue', () => {
     expect(navFor(['editor']).map((n) => n.path)).toEqual(['/']);
+  });
+  it('leads and ideation can open requirements but not brands or user admin', () => {
+    expect(navFor(['dept_lead']).map((n) => n.path)).toEqual(['/', '/requirements']);
+    expect(navFor(['ideation']).map((n) => n.path)).toEqual(['/', '/requirements']);
   });
   it('clients and users with no roles see nothing internal', () => {
     expect(navFor(['client'])).toEqual([]);

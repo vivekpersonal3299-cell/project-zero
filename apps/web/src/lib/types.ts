@@ -63,3 +63,79 @@ export interface Brand {
   status: 'active' | 'paused' | 'archived';
   version: number;
 }
+
+export type Format = 'video' | 'static';
+export type AssetKind = 'guideline' | 'offer' | 'logo' | 'product' | 'reference';
+
+export interface BrandDetail extends Brand {
+  approval_route: 'internal' | 'client';
+  default_turnaround_days: number | null;
+}
+
+export interface BrandAsset {
+  id: string;
+  brand_id: string;
+  kind: AssetKind;
+  name: string;
+  description: string | null;
+  url: string | null;
+  effective_from: string;
+  effective_to: string | null;
+  version: number;
+}
+
+export interface PlanRow {
+  format: Format;
+  plan_month: string;
+  planned: number;
+  carried_in: number;
+  target: number;
+  approved: number;
+  delivered: number;
+  remaining: number;
+}
+
+export interface RequirementRow {
+  id: string;
+  human_id: string;
+  brand_id: string;
+  title: string;
+  campaign: string | null;
+  objective: string | null;
+  brief: string | null;
+  due_date: string | null;
+  priority: 'low' | 'normal' | 'high' | 'urgent';
+  budget: number | null;
+  budget_currency: string;
+  client_approval_required: boolean;
+  owner_id: string | null;
+  requester_id: string;
+  offer_asset_id: string | null;
+  status: string;
+  version: number;
+  brands: { code: string } | null;
+}
+
+export interface CreativeRow {
+  id: string;
+  human_id: string;
+  type: Format;
+  status: string;
+}
+
+export interface RevisionRow {
+  id: number;
+  revision_no: number;
+  reason: string;
+  changed_by: string | null;
+  created_at: string;
+  before: Record<string, unknown>;
+  after: Record<string, unknown>;
+}
+
+export interface QueryRow {
+  id: string;
+  question: string;
+  status: 'open' | 'resolved';
+  created_at: string;
+}

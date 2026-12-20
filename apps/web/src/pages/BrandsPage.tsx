@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import type { Brand } from '../lib/types';
 import { ErrorNote, friendlyError } from '../components/ui';
@@ -74,7 +75,7 @@ export function BrandsPage() {
         <tbody>
           {brands.map((b) => (
             <tr key={b.id}>
-              <td>{b.code}</td>
+              <td><Link to={`/brands/${b.id}`}>{b.code}</Link></td>
               <td>{b.name}</td>
               <td>
                 <span className={`pill brand-${b.status}`}>{b.status}</span>

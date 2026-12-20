@@ -11,6 +11,10 @@ import { SetPasswordPage } from './pages/SetPasswordPage';
 import { QueuePage } from './pages/QueuePage';
 import { BrandsPage } from './pages/BrandsPage';
 import { UsersPage } from './pages/UsersPage';
+import { BrandPage } from './pages/BrandPage';
+import { RequirementsPage } from './pages/RequirementsPage';
+import { RequirementFormPage } from './pages/RequirementFormPage';
+import { RequirementDetailPage } from './pages/RequirementDetailPage';
 
 export function App() {
   if (!supabaseConfigured) return <NotConfigured />;
@@ -37,7 +41,12 @@ function AppRoutes() {
       ) : (
         <Route element={<Shell />}>
           <Route index element={<QueuePage />} />
+          <Route path="requirements" element={<RequireRole roles={['admin', 'ops_manager', 'dept_lead', 'ideation']}><RequirementsPage /></RequireRole>} />
+          <Route path="requirements/new" element={<RequireRole roles={['admin', 'ops_manager', 'dept_lead']}><RequirementFormPage /></RequireRole>} />
+          <Route path="requirements/:id" element={<RequireRole roles={['admin', 'ops_manager', 'dept_lead', 'ideation']}><RequirementDetailPage /></RequireRole>} />
+          <Route path="requirements/:id/edit" element={<RequireRole roles={['admin', 'ops_manager', 'dept_lead']}><RequirementFormPage /></RequireRole>} />
           <Route path="brands" element={<RequireRole roles={['admin', 'ops_manager']}><BrandsPage /></RequireRole>} />
+          <Route path="brands/:id" element={<RequireRole roles={['admin', 'ops_manager']}><BrandPage /></RequireRole>} />
           <Route path="admin/users" element={<RequireRole roles={['admin']}><UsersPage /></RequireRole>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
