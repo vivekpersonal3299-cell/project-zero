@@ -15,6 +15,9 @@ import { BrandPage } from './pages/BrandPage';
 import { RequirementsPage } from './pages/RequirementsPage';
 import { RequirementFormPage } from './pages/RequirementFormPage';
 import { RequirementDetailPage } from './pages/RequirementDetailPage';
+import { IdeationPage } from './pages/IdeationPage';
+import { ConceptPage } from './pages/ConceptPage';
+import { LibraryPage } from './pages/LibraryPage';
 
 export function App() {
   if (!supabaseConfigured) return <NotConfigured />;
@@ -45,6 +48,10 @@ function AppRoutes() {
           <Route path="requirements/new" element={<RequireRole roles={['admin', 'ops_manager', 'dept_lead']}><RequirementFormPage /></RequireRole>} />
           <Route path="requirements/:id" element={<RequireRole roles={['admin', 'ops_manager', 'dept_lead', 'ideation']}><RequirementDetailPage /></RequireRole>} />
           <Route path="requirements/:id/edit" element={<RequireRole roles={['admin', 'ops_manager', 'dept_lead']}><RequirementFormPage /></RequireRole>} />
+          <Route path="ideation" element={<RequireRole roles={['admin', 'ops_manager', 'dept_lead', 'ideation']}><IdeationPage /></RequireRole>} />
+          <Route path="creatives/:creativeId/concept" element={<RequireRole roles={['admin', 'ops_manager', 'dept_lead', 'ideation']}><ConceptPage /></RequireRole>} />
+          <Route path="concepts/:conceptId" element={<ConceptPage />} />
+          <Route path="library" element={<LibraryPage />} />
           <Route path="brands" element={<RequireRole roles={['admin', 'ops_manager']}><BrandsPage /></RequireRole>} />
           <Route path="brands/:id" element={<RequireRole roles={['admin', 'ops_manager']}><BrandPage /></RequireRole>} />
           <Route path="admin/users" element={<RequireRole roles={['admin']}><UsersPage /></RequireRole>} />

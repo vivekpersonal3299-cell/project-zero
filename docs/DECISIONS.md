@@ -25,8 +25,20 @@ Placeholder values live in `supabase/seed/seed.sql` (`settings` table), so chang
 | Offer validity | An offer whose end date has passed counts as missing | `requirement_approval_gaps()` |
 | Mandatory at submission | Brand, title, objective, brief, due date, a quantity, an active owner | `guard_requirement_submit()` |
 
+## Placeholders added in Phase 3 (change when D1 / D2 are answered)
+| Rule | Placeholder used | Where |
+|---|---|---|
+| Who writes concepts | Admin, Ops manager, ideation role, Dept lead in IDEATION | `app.can_write_concepts()` |
+| Who reviews concepts | Admin, Ops manager, Dept lead in IDEATION; never the author | `app.is_concept_reviewer()`, `guard_concept_approve()` |
+| One concept per creative | Versions are numbered and frozen once submitted | `concept_versions_check()` |
+| Where approved work goes | Shoot to PROD, existing footage to EDIT, static to DESIGN; one task | `route_approved_concept()` |
+| What counts as an offer change | New name, description or URL, or a shortened or newly set end date. Extending the end date is not a change | `brand_assets_offer_changed()` |
+| Who sees a concept | Approved: all brand staff. Other states: writers, ops, admin and owners of tasks on that creative | `app.can_see_concept()` |
+| Library date | Approval date for approved concepts, otherwise the date started (India time) | `search_concepts()` |
+
 ## Change history
 | Date | Change | By |
 |---|---|---|
 | 2026-12-19 | Log created with defaults for Phase 0 | Dev team |
 | 2026-12-20 | Phase 2 placeholders listed above | Dev team |
+| 2026-12-20 | Phase 3 placeholders listed above | Dev team |

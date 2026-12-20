@@ -12,6 +12,11 @@ Updated as each phase lands. DB tests live in `supabase/tests/`, worker tests in
 | §3 exception: missing offer/product blocks approval and raises a query | `intake.test.ts` › §3 exception (query for the requester, sent back, resolved on resubmission, plain transition can't bypass, expired offer, only operations approve) | ✅ |
 | FR-06 expansion into creatives + first tasks | `requirements.test.ts` › 10 + 5 → 15 in ideation, 15 tasks; `intake.test.ts` › FR-06 (unique IDs, one unowned ideation task each, idempotent, owner and ideation lead notified once, visibility) | ✅ |
 | FR-08 scope change: reason, history, notification | `intake.test.ts` › FR-08 (deadline change with before/after, open task dates move, owners notified, numbered history that can't be edited, quantity up/down rules, started or delivered work can't be cancelled, reason/real change/valid date/version/ops-only) | ✅ (DB) · Detail page built. Notifications are queued, not yet shown to users |
+| FR-09 concept library: search and filter | `ideation.test.ts` › FR-09 (brand, text, angle, product, format, approved, tag, date filters; literal matching; approved headline; only visible concepts returned) | ✅ (DB) · Library page built |
+| FR-10 concept drafting, versions, offer and source check | `ideation.test.ts` › FR-10 (numbered versions, submitted versions locked, static forces design route, same-brand offer in effect, source verified before submit, defaults from requirement) | ✅ (DB) · Concept page built |
+| FR-11 concept review: approve or reject with feedback | `ideation.test.ts` › FR-11 (review record required, author cannot approve, feedback required to reject, revision after reject, plain transition cannot bypass) | ✅ (DB) · Review panel built |
+| FR-12 routing on approval | `ideation.test.ts` › FR-12 + withdrawal (shoot to PROD, existing footage to EDIT, static to DESIGN, exactly one task, ideation tasks closed, withdrawal cancels unstarted work and reopens) | ✅ (DB) |
+| UAT-03 concept approval routes work and offer changes invalidate approvals | `ideation.test.ts` › offer changes (approved and submitted concepts sent back, extending an end date is not a change, safety-net test) | ✅ (DB) · Notifications queued, not yet shown to users |
 | FR-45 task fields, links, dependencies, history | `tasks.test.ts` (lifecycle, separation of duties, dependencies + cycle check, blocked details, reassignment audit) | ✅ core |
 | FR-46 personal queue / filters | `apps/web` QueuePage (RLS-scoped); `access.test.ts` (nav + next steps) | Partial: board and filters in Phase 7 |
 | FR-48 reassignment with notification + audit | `tasks.test.ts` › reassignment | Partial: required reason + date revision in Phase 7 |
@@ -21,4 +26,4 @@ Updated as each phase lands. DB tests live in `supabase/tests/`, worker tests in
 | §12 workflow failure / retry | `workers/src/outbox.test.ts` | ✅ |
 | NFR-01 no secrets in browser | `scripts/check-no-secrets.mjs` (CI) | ✅ |
 | NFR-07 responsive / keyboard | Login, brand page checked at 375 px (tables stack with column labels); focus styles; labelled controls | Partial: full check in Phase 9 |
-| FR-07, FR-09–44, FR-47, FR-49–56, NFR-02–06, 08, 09 | — | Not started |
+| FR-07, FR-13–44, FR-47, FR-49–56, NFR-02–06, 08, 09 | — | Not started |

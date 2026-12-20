@@ -30,3 +30,9 @@ Admin invites (Edge Function) → profile `invited` (auth trigger) → user sets
 `save_requirement()` (atomic draft save) → `transition(... 'submitted')` (checks owner, objective, brief, due date, quantity) → `approve_requirement()`.
 If the offer or product is missing or expired, approval sends the requirement back to its requester with a query. Otherwise it expands the approved quantity into creatives, each with one ideation task, and notifies the owner and the ideation leads.
 After approval, only `revise_requirement()` can change scope. It records who, why, before and after, and cancels only creatives whose work has not started.
+
+## Ideation flow (Phase 3)
+- `save_concept` creates or edits the draft; `transition('concept', …, 'submitted')` locks the version.
+- `review_concept` records the decision (feedback required to reject) and, on approval, routes work through `route_approved_concept`.
+- `revise_concept` starts version n+1 after a rejection or a send-back; `withdraw_concept_approval` cancels unstarted downstream work.
+- `search_concepts` powers the library. A change to an offer asset sends approved and submitted concepts to `change_requested`.

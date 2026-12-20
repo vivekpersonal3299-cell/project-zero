@@ -80,3 +80,13 @@ td.actions input[type='number'] { width: 5.5rem; margin-right: 0.4rem; }
 .pill.req-cancelled, .pill.req-on_hold { background: #fde2e1; color: var(--danger); }
 
 details.card > summary { margin-bottom: 0.75rem; cursor: pointer; }
+
+.pill.c-draft { background: #eceff3; }
+.pill.c-submitted { background: #fff4d6; }
+.pill.c-approved { background: #dcfce7; }
+.pill.c-rejected, .pill.c-change_requested, .pill.c-cancelled { background: #fde2e1; color: var(--danger); }
+.versions details { border: 1px solid #e3e3e3; border-radius: 8px; padding: 0.5rem 0.8rem; background: #fff; margin-bottom: 0.5rem; }
+.versions summary { cursor: pointer; }
+.versions details[open] > summary { margin-bottom: 0.6rem; }
+label.check { display: flex; align-items: center; gap: 0.4rem; }
+fieldset legend { font-weight: 600; padding: 0 0.3rem; }

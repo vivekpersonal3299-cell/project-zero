@@ -139,3 +139,90 @@ export interface QueryRow {
   status: 'open' | 'resolved';
   created_at: string;
 }
+
+// ---- Phase 3: ideation ------------------------------------------------------
+export type ConceptStatus = 'draft' | 'submitted' | 'approved' | 'rejected' | 'change_requested' | 'cancelled';
+export type ProductionRoute = 'shoot' | 'existing_footage' | 'design';
+
+export interface ConceptRow {
+  id: string;
+  human_id: string;
+  brand_id: string;
+  requirement_id: string;
+  creative_id: string;
+  format: Format;
+  angle: string | null;
+  product_asset_id: string | null;
+  tags: string[];
+  status: ConceptStatus;
+  approved_version_id: string | null;
+  approved_at: string | null;
+  version: number;
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ConceptVersionRow {
+  id: string;
+  concept_id: string;
+  version_no: number;
+  hook: string | null;
+  script: string | null;
+  storyboard: string | null;
+  static_brief: string | null;
+  production_route: ProductionRoute | null;
+  offer_asset_id: string | null;
+  source_verified: boolean;
+  source_verified_by: string | null;
+  source_verified_at: string | null;
+  source_note: string | null;
+  change_note: string | null;
+  created_by: string;
+  created_at: string;
+  submitted_at: string | null;
+}
+
+export interface ConceptReviewRow {
+  id: string;
+  version_id: string;
+  decision: 'approved' | 'rejected';
+  feedback: string | null;
+  decided_by: string;
+  decided_at: string;
+  route: ProductionRoute | null;
+  task_id: string | null;
+  invalidated_at: string | null;
+  invalidated_reason: string | null;
+}
+
+export interface ConceptLinkRow {
+  id: string;
+  concept_id: string;
+  url: string;
+  label: string | null;
+  approved: boolean;
+  approved_by: string | null;
+  approved_at: string | null;
+  added_by: string;
+  created_at: string;
+}
+
+export interface LibraryRow {
+  concept_id: string;
+  human_id: string;
+  brand_id: string;
+  brand_code: string;
+  creative_human_id: string;
+  format: Format;
+  angle: string | null;
+  product_name: string | null;
+  tags: string[];
+  status: ConceptStatus;
+  approved: boolean;
+  approved_at: string | null;
+  created_at: string;
+  updated_at: string;
+  headline: string;
+  version_no: number;
+}

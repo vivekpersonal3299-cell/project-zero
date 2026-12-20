@@ -4,17 +4,17 @@ import type { TransitionRule } from './types';
 
 describe('navFor', () => {
   it('admins see everything', () => {
-    expect(navFor(['admin']).map((n) => n.path)).toEqual(['/', '/requirements', '/brands', '/admin/users']);
+    expect(navFor(['admin']).map((n) => n.path)).toEqual(['/', '/requirements', '/ideation', '/library', '/brands', '/admin/users']);
   });
-  it('operations see queue and brands, not user admin', () => {
-    expect(navFor(['ops_manager']).map((n) => n.path)).toEqual(['/', '/requirements', '/brands']);
+  it('operations see queue, ideation, library and brands, not user admin', () => {
+    expect(navFor(['ops_manager']).map((n) => n.path)).toEqual(['/', '/requirements', '/ideation', '/library', '/brands']);
   });
-  it('editors see only their queue', () => {
-    expect(navFor(['editor']).map((n) => n.path)).toEqual(['/']);
+  it('editors see their queue and the concept library', () => {
+    expect(navFor(['editor']).map((n) => n.path)).toEqual(['/', '/library']);
   });
-  it('leads and ideation can open requirements but not brands or user admin', () => {
-    expect(navFor(['dept_lead']).map((n) => n.path)).toEqual(['/', '/requirements']);
-    expect(navFor(['ideation']).map((n) => n.path)).toEqual(['/', '/requirements']);
+  it('leads and ideation can open requirements and ideation but not brands or user admin', () => {
+    expect(navFor(['dept_lead']).map((n) => n.path)).toEqual(['/', '/requirements', '/ideation', '/library']);
+    expect(navFor(['ideation']).map((n) => n.path)).toEqual(['/', '/requirements', '/ideation', '/library']);
   });
   it('clients and users with no roles see nothing internal', () => {
     expect(navFor(['client'])).toEqual([]);
