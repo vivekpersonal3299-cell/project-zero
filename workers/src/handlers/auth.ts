@@ -1,18 +1,19 @@
 /**
  * Outbox handlers for account status changes (FR-02).
- * The database already blocks a deactivated user at once (every RLS helper requires an
- * active profile). These handlers also cut off their Supabase Auth sessions so the
- * person is signed out everywhere, and restore sign-in on reactivation.
+ * The database already blocks a deactivated user at once: every RLS helper requires an active
+ * profile, so an old token can read and change nothing. Neon Auth has no documented admin call to
+ * ban a user, so session revocation is an optional extra: if a `revoke` hook is supplied (for
+ * example a call to the auth service once one exists) it runs; otherwise the message is
+ * acknowledged and the token simply expires (about 15 minutes).
  */
 import type { Handler } from '../outbox';
 
-/** The subset of supabase-js `auth.admin` we need (injected, so it can be faked in tests). */
-export interface AuthAdmin {
-  updateUserById(id: string, attrs: { ban_duration: string }): Promise<{ error: { message: string } | null }>;
+export interface SessionControl {
+  /** Cut the user's sessions in the auth service. Optional: the database check is what enforces access. */
+  revoke?(userId: string): Promise<void>;
+  /** Undo a revoke on reactivation. */
+  restore?(userId: string): Promise<void>;
 }
-
-// About 100 years: Supabase treats a ban as "cannot sign in or refresh a session".
-export const BAN_FOREVER = '876000h';
 
 function userIdOf(payload: Record<string, unknown>): string {
   const id = payload.user_id;
@@ -20,15 +21,15 @@ function userIdOf(payload: Record<string, unknown>): string {
   return id;
 }
 
-export function authHandlers(admin: AuthAdmin): Record<string, Handler> {
+export function authHandlers(control: SessionControl = {}): Record<string, Handler> {
   return {
     'auth.revoke_sessions': async (msg) => {
-      const { error } = await admin.updateUserById(userIdOf(msg.payload), { ban_duration: BAN_FOREVER });
-      if (error) throw new Error(error.message);
+      const id = userIdOf(msg.payload);
+      await control.revoke?.(id);
     },
     'auth.restore_access': async (msg) => {
-      const { error } = await admin.updateUserById(userIdOf(msg.payload), { ban_duration: 'none' });
-      if (error) throw new Error(error.message);
+      const id = userIdOf(msg.payload);
+      await control.restore?.(id);
     },
   };
 }

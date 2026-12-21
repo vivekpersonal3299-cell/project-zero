@@ -18,6 +18,10 @@
     "lint": "npm run lint --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "test:db": "npm run test -w supabase",
-    "check:secrets": "node scripts/check-no-secrets.mjs"
+    "check:secrets": "node scripts/check-no-secrets.mjs",
+    "db:migrate:neon": "node scripts/migrate-neon.mjs"
+  },
+  "devDependencies": {
+    "pg": "^8.23.1"
   }
 }

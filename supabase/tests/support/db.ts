@@ -26,7 +26,7 @@ export type Role =
   | 'admin' | 'ops_manager' | 'dept_lead' | 'ideation' | 'talent_manager'
   | 'producer' | 'editor' | 'designer' | 'qc_reviewer' | 'client';
 
-/** Create a login + profile the way an invite does (auth trigger), then set status/roles. */
+/** Create a profile (as claim_invitation() would), then set status/roles/brands. */
 export async function createUser(
   db: PGlite,
   opts: {
@@ -38,17 +38,10 @@ export async function createUser(
   },
 ): Promise<string> {
   const id = randomUUID();
-  await db.query('insert into auth.users (id, email, raw_user_meta_data) values ($1, $2, $3)', [
-    id,
-    `${id}@test.local`,
-    JSON.stringify({ full_name: opts.name }),
-  ]);
   await db.query(
-    `update public.profiles
-        set status = $2,
-            department_id = (select id from public.departments where code = $3)
-      where user_id = $1`,
-    [id, opts.status ?? 'active', opts.department ?? null],
+    `insert into public.profiles (user_id, full_name, status, department_id)
+     values ($1, $2, $3, (select id from public.departments where code = $4))`,
+    [id, opts.name, opts.status ?? 'active', opts.department ?? null],
   );
   for (const role of opts.roles) {
     await db.query('insert into public.user_roles (user_id, role) values ($1, $2)', [id, role]);
@@ -71,13 +64,19 @@ export async function createBrand(db: PGlite, code: string, status = 'active'): 
  * Run `fn` as an authenticated user, the way PostgREST does it:
  * role = authenticated, request.jwt.claim.sub = user id. Rolls back afterwards.
  */
-export async function asUser<T>(db: PGlite, userId: string, fn: (tx: Transaction) => Promise<T>): Promise<T> {
+export async function asUser<T>(
+  db: PGlite,
+  userId: string,
+  fn: (tx: Transaction) => Promise<T>,
+  claims?: Record<string, unknown>,
+): Promise<T> {
   let result!: T;
   let failure: unknown;
   await db
     .transaction(async (tx) => {
       await tx.query('set local role authenticated');
       await tx.query("select set_config('request.jwt.claim.sub', $1, true)", [userId]);
+      await setClaims(tx, userId, claims);
       try {
         result = await fn(tx);
       } catch (err) {
@@ -91,12 +90,25 @@ export async function asUser<T>(db: PGlite, userId: string, fn: (tx: Transaction
 }
 
 /** Same as asUser but COMMITS, for building multi-step scenarios. */
-export async function asUserCommit<T>(db: PGlite, userId: string, fn: (tx: Transaction) => Promise<T>): Promise<T> {
+export async function asUserCommit<T>(
+  db: PGlite,
+  userId: string,
+  fn: (tx: Transaction) => Promise<T>,
+  claims?: Record<string, unknown>,
+): Promise<T> {
   return db.transaction(async (tx) => {
     await tx.query('set local role authenticated');
     await tx.query("select set_config('request.jwt.claim.sub', $1, true)", [userId]);
+    await setClaims(tx, userId, claims);
     return fn(tx);
   });
+}
+
+/** Full token claims, as the Data API would expose them (email, email_verified, ...). */
+async function setClaims(tx: Transaction, userId: string, claims?: Record<string, unknown>) {
+  await tx.query("select set_config('request.jwt.claims', $1, true)", [
+    JSON.stringify({ sub: userId, role: 'authenticated', ...claims }),
+  ]);
 }
 
 export function futureDate(days = 7): string {

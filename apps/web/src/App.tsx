@@ -8,6 +8,7 @@ import { Shell } from './components/Shell';
 import { Centered } from './components/ui';
 import { LoginPage } from './pages/LoginPage';
 import { SetPasswordPage } from './pages/SetPasswordPage';
+import { SignUpPage } from './pages/SignUpPage';
 import { QueuePage } from './pages/QueuePage';
 import { BrandsPage } from './pages/BrandsPage';
 import { UsersPage } from './pages/UsersPage';
@@ -40,6 +41,7 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/set-password" element={<SetPasswordPage />} />
+      <Route path="/sign-up" element={<SignUpPage />} />
       {!session ? (
         <Route path="*" element={<LoginPage />} />
       ) : access?.status !== 'active' || navFor(access.roles).length === 0 ? (
@@ -100,7 +102,7 @@ function NotConfigured() {
         <h1>PROJECT ZERØ</h1>
         <p>
           The backend is not configured. Copy <code>.env.example</code> to <code>apps/web/.env.local</code> and set
-          <code> VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code>.
+          <code> VITE_NEON_AUTH_URL</code> and <code>VITE_NEON_DATA_API_URL</code>.
         </p>
       </div>
     </Centered>

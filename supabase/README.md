@@ -2,20 +2,20 @@
 
 - `migrations/`: ordered SQL. Schema, RLS, transition engine. Applied in filename order.
 - `seed/seed.sql`: reference data (departments, settings placeholders, feature flags).
-- `functions/`: Edge Functions (Deno). `admin-invite` sends invites using the service role after checking that the caller is an admin.
+- `neon/00_roles.sql`: role bootstrap for Neon, run before the migrations (see ADR-005).
 - `tests/`: Vitest + **PGlite** (Postgres in WASM). Runs every migration on a fresh database per test file, with no Docker needed.
 
 ```powershell
 npm run test:db
 ```
 
-`tests/support/supabase-stub.sql` stands in for Supabase's `auth.uid()` and roles (`anon`, `authenticated`, `service_role`). It is only for tests and is never applied to a real project.
+`tests/support/supabase-stub.sql` stands in for the Neon Data API's `auth.uid()` and roles (`anon`, `authenticated`). It is only for tests and is never applied to a real database.
 
-## Applying to a real Supabase project (once D4 is decided)
-1. Install the Supabase CLI and run `supabase init` here. Keep the existing `migrations/` and `seed/` folders.
-2. `supabase link --project-ref <ref>` and then `supabase db push`.
-3. Deploy functions: `supabase functions deploy admin-invite`, and set `APP_ORIGIN` with `supabase secrets set`.
-4. Run the seed: `psql "$DATABASE_URL" -f seed/seed.sql` (or set it as the CLI seed file).
+## Applying to a real Neon project (ADR-005)
+1. In the Neon console, create a project, enable **Neon Auth** (turn email verification on) and the **Data API** (expose the `public` schema).
+2. Put the owner connection string in `DATABASE_URL` (server-only, never in the browser) and run `npm run db:migrate:neon`. It applies `neon/00_roles.sql`, each migration once (tracked in `public.schema_migrations`) and the seed. `-- --dry-run` lists the steps.
+3. Sign up the first admin at `/sign-up`, verify the email, copy their user id from the Neon console and run `node scripts/bootstrap-admin.mjs <user-id> "Full Name"`.
+4. Set `VITE_NEON_AUTH_URL` and `VITE_NEON_DATA_API_URL` in Vercel (Production and Preview) and in `apps/web/.env.local`.
 
 ## Rules for new migrations
 - Every new table: `enable row level security` plus explicit policies, and a negative test.
@@ -23,8 +23,8 @@ npm run test:db
 - No UPDATE/DELETE on history tables. Fix mistakes with new correcting events.
 
 ## User lifecycle (Phase 1)
-Admin invites (Edge Function) → profile `invited` (auth trigger) → user sets password → `accept_invite()` → `active`.
-`admin_set_user_status(user, 'deactivated', reason)` cuts access at once, because every access check needs an active profile. It also queues `auth.revoke_sessions`, which the worker turns into a Supabase Auth ban, so the person is signed out everywhere.
+`admin_invite_user()` stores an invitation for an email → the person signs up (Neon Auth) and verifies that email → `claim_invitation()` creates their profile as `active` with the invited roles, brands and department. A login with no matching invitation has no access.
+`admin_set_user_status(user, 'deactivated', reason)` cuts access at once, because every access check needs an active profile. It also queues `auth.revoke_sessions`; the worker runs an optional session-revoke hook (Neon has no documented ban call, so the token simply expires within about 15 minutes).
 
 ## Requirement flow (Phase 2)
 `save_requirement()` (atomic draft save) → `transition(... 'submitted')` (checks owner, objective, brief, due date, quantity) → `approve_requirement()`.

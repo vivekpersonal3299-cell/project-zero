@@ -4,7 +4,7 @@
 -- business writes only through SECURITY DEFINER functions.
 
 create schema if not exists app;
-grant usage on schema app to authenticated, service_role;
+grant usage on schema app to authenticated;
 
 -- ---------------------------------------------------------------------------
 -- Reference types
@@ -33,7 +33,9 @@ create table public.departments (
 );
 
 create table public.profiles (
-  user_id        uuid primary key references auth.users (id) on delete restrict,
+  -- Equals the signed-in user's id (JWT sub). No FK to the auth schema: Neon Auth owns that table
+  -- and a profile is only created for an invited email (see claim_invitation()).
+  user_id        uuid primary key,
   human_id       text not null unique,
   full_name      text not null,
   department_id  uuid references public.departments (id),

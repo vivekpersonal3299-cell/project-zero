@@ -152,12 +152,16 @@ function InviteForm({ departments, brands, onInvited }: { departments: Departmen
     if (!supabase) return;
     setBusy(true);
     setError(null);
-    const { data, error } = await supabase.functions.invoke('admin-invite', {
-      body: { email, full_name: fullName, roles: selectedRoles, brand_ids: brandIds, department_id: departmentId || null },
+    const { error } = await supabase.rpc('admin_invite_user', {
+      p_email: email,
+      p_full_name: fullName,
+      p_department: departmentId || null,
+      p_roles: selectedRoles,
+      p_brand_ids: brandIds,
     });
     setBusy(false);
-    if (error || data?.error) return setError(data?.error ?? friendlyError(error));
-    onInvited(`Invite sent to ${email}.`);
+    if (error) return setError(friendlyError(error));
+    onInvited(`Invitation saved for ${email}. Ask them to create an account at ${window.location.origin}/sign-up with that email and verify it.`);
     setEmail('');
     setFullName('');
     setSelectedRoles([]);

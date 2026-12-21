@@ -1,7 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
-import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import type { Access } from '../lib/types';
+
+/** Only truthiness and the access token matter to the app. */
+export interface Session {
+  access_token: string;
+}
 
 interface AuthState {
   loading: boolean;
@@ -20,7 +24,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refreshAccess = useCallback(async () => {
     if (!supabase) return;
-    const { data, error } = await supabase.rpc('my_access');
+    let { data, error } = await supabase.rpc('my_access');
+    if (!error && !data) {
+      // A new login has no profile yet: claim a pending invitation for its verified email, if any.
+      const claim = await supabase.rpc('claim_invitation');
+      if (!claim.error && claim.data === true) ({ data, error } = await supabase.rpc('my_access'));
+    }
     setAccess(error ? null : (data as Access | null));
   }, []);
 

@@ -22,15 +22,70 @@ async function myAccess(userId: string) {
 }
 
 describe('FR-02: invite → accept → active', () => {
-  it('a new login gets an invited profile with a human ID and the invited name', async () => {
-    const id = randomUUID();
-    await db.query('insert into auth.users (id, email, raw_user_meta_data) values ($1, $2, $3)', [
-      id, 'new.person@test.local', JSON.stringify({ full_name: 'New Person' }),
-    ]);
-    const p = await db.query<{ status: string; full_name: string; human_id: string }>(
-      'select status, full_name, human_id from public.profiles where user_id = $1', [id]);
-    expect(p.rows[0]).toMatchObject({ status: 'invited', full_name: 'New Person' });
-    expect(p.rows[0]!.human_id).toMatch(/^U-\d{4}$/);
+  it('an admin invites by email; the person claims it with a verified login and gets exactly the invited access', async () => {
+    const dept = (await db.query<{ id: string }>("select id from public.departments where code = 'EDIT'")).rows[0]!.id;
+    const invId = await asUserCommit(db, admin, async (tx) =>
+      (await tx.query<{ id: string }>(
+        'select public.admin_invite_user($1, $2, $3, $4::public.app_role[], $5::uuid[]) as id',
+        ['New.Person@Test.Local', ' New Person ', dept, '{editor}', `{${brandA}}`],
+      )).rows[0]!.id);
+    const stored = (await db.query<{ email: string; full_name: string }>('select email, full_name from public.invitations where id = $1', [invId])).rows[0]!;
+    expect(stored).toMatchObject({ email: 'new.person@test.local', full_name: 'New Person' });
+
+    const newUser = randomUUID();
+    // A login with no profile has no access at all.
+    expect(await myAccess(newUser)).toBeNull();
+    // Unverified email cannot claim.
+    const unverified = await asUserCommit(db, newUser, async (tx) =>
+      (await tx.query<{ ok: boolean }>('select public.claim_invitation() as ok')).rows[0]!.ok,
+      { email: 'new.person@test.local', email_verified: false });
+    expect(unverified).toBe(false);
+    // A different verified email cannot claim.
+    const other = await asUserCommit(db, newUser, async (tx) =>
+      (await tx.query<{ ok: boolean }>('select public.claim_invitation() as ok')).rows[0]!.ok,
+      { email: 'someone.else@test.local', email_verified: true });
+    expect(other).toBe(false);
+    // The invited, verified email claims it.
+    const claimed = await asUserCommit(db, newUser, async (tx) =>
+      (await tx.query<{ ok: boolean }>('select public.claim_invitation() as ok')).rows[0]!.ok,
+      { email: 'New.Person@test.local', email_verified: true });
+    expect(claimed).toBe(true);
+    expect(await myAccess(newUser)).toMatchObject({
+      status: 'active', full_name: 'New Person', roles: ['editor'], brand_ids: [brandA], department_id: dept,
+    });
+    const p = (await db.query<{ human_id: string }>('select human_id from public.profiles where user_id = $1', [newUser])).rows[0]!;
+    expect(p.human_id).toMatch(/^U-\d{4}$/);
+    // One-time: a second claim (or second login) does nothing, and the invitation is spent.
+    const again = await asUserCommit(db, randomUUID(), async (tx) =>
+      (await tx.query<{ ok: boolean }>('select public.claim_invitation() as ok')).rows[0]!.ok,
+      { email: 'new.person@test.local', email_verified: true });
+    expect(again).toBe(false);
+    expect((await db.query<{ status: string }>('select status from public.invitations where id = $1', [invId])).rows[0]!.status).toBe('claimed');
+  });
+
+  it('only an admin can invite or revoke; duplicates and bad input are rejected', async () => {
+    const call = (who: string, email: string, roles = '{editor}') =>
+      asUser(db, who, (tx) => tx.query(
+        'select public.admin_invite_user($1, $2, null, $3::public.app_role[], $4::uuid[])',
+        [email, 'Someone', roles, '{}']));
+    await expect(call(ops, 'x@test.local')).rejects.toThrow(/only an admin/);
+    await expect(call(admin, 'not-an-email')).rejects.toThrow(/valid email/);
+    await expect(call(admin, 'x@test.local', '{}')).rejects.toThrow(/at least one role/);
+    const id = await asUserCommit(db, admin, async (tx) =>
+      (await tx.query<{ id: string }>("select public.admin_invite_user('dup@test.local', 'Dup', null, '{editor}', '{}') as id")).rows[0]!.id);
+    await expect(call(admin, 'DUP@test.local')).rejects.toThrow(/already pending/);
+    await expect(asUser(db, ops, (tx) => tx.query('select public.admin_revoke_invitation($1)', [id]))).rejects.toThrow(/only an admin/);
+    const revoked = await asUserCommit(db, admin, async (tx) =>
+      (await tx.query<{ ok: boolean }>('select public.admin_revoke_invitation($1) as ok', [id])).rows[0]!.ok);
+    expect(revoked).toBe(true);
+    // A revoked invitation cannot be claimed.
+    const claimed = await asUserCommit(db, randomUUID(), async (tx) =>
+      (await tx.query<{ ok: boolean }>('select public.claim_invitation() as ok')).rows[0]!.ok,
+      { email: 'dup@test.local', email_verified: true });
+    expect(claimed).toBe(false);
+    // Non-admins cannot read invitations.
+    const seen = await asUser(db, ops, (tx) => tx.query('select id from public.invitations'));
+    expect(seen.rows).toHaveLength(0);
   });
 
   it('an invited user with roles and brands still gets no access until they accept', async () => {

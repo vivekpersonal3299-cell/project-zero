@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { Centered, ErrorNote } from '../components/ui';
 
@@ -49,6 +50,9 @@ export function LoginPage() {
         <button type="button" className="link" onClick={forgot}>
           Forgot password?
         </button>
+        <p className="muted">
+          Invited by an admin? <Link to="/sign-up">Create your account</Link>
+        </p>
       </form>
     </Centered>
   );

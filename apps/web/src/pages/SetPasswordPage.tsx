@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../auth/AuthContext';
 import { Centered, ErrorNote } from '../components/ui';
 
-/** Landing page for invite and password-reset links. */
+/** Landing page for password-reset links. */
 export function SetPasswordPage() {
   const { session, refreshAccess } = useAuth();
   const navigate = useNavigate();
@@ -25,7 +25,6 @@ export function SetPasswordPage() {
       setBusy(false);
       return setError(error.message);
     }
-    await supabase.rpc('accept_invite'); // no-op unless the account was 'invited'
     await refreshAccess();
     navigate('/');
   }
@@ -33,7 +32,7 @@ export function SetPasswordPage() {
   if (!session) {
     return (
       <Centered>
-        <p className="card">This link has expired or was already used. Ask an admin for a new invite, or use “Forgot password”.</p>
+        <p className="card">This link has expired or was already used. Use “Forgot password” on the sign-in page to get a new one.</p>
       </Centered>
     );
   }

@@ -1,16 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { authHandlers, BAN_FOREVER, type AuthAdmin } from './auth';
+import { authHandlers, type SessionControl } from './auth';
 import { processMessage, type OutboxMessage } from '../outbox';
 
-function fakeAdmin(fail = false) {
+function fakeControl(fail = false) {
   const calls: Array<[string, string]> = [];
-  const admin: AuthAdmin = {
-    async updateUserById(id, attrs) {
-      calls.push([id, attrs.ban_duration]);
-      return { error: fail ? { message: 'auth service unavailable' } : null };
+  const control: SessionControl = {
+    async revoke(id) {
+      calls.push(['revoke', id]);
+      if (fail) throw new Error('auth service unavailable');
+    },
+    async restore(id) {
+      calls.push(['restore', id]);
     },
   };
-  return { admin, calls };
+  return { control, calls };
 }
 
 const msg = (type: string, payload: Record<string, unknown> = { user_id: 'u1' }): OutboxMessage => ({
@@ -18,28 +21,31 @@ const msg = (type: string, payload: Record<string, unknown> = { user_id: 'u1' })
 });
 
 describe('auth outbox handlers', () => {
-  it('deactivation bans the user in Supabase Auth', async () => {
-    const { admin, calls } = fakeAdmin();
-    expect(await processMessage(msg('auth.revoke_sessions'), authHandlers(admin))).toEqual({ status: 'sent' });
-    expect(calls).toEqual([['u1', BAN_FOREVER]]);
+  it('deactivation revokes sessions when the auth service supports it', async () => {
+    const { control, calls } = fakeControl();
+    expect(await processMessage(msg('auth.revoke_sessions'), authHandlers(control))).toEqual({ status: 'sent' });
+    expect(calls).toEqual([['revoke', 'u1']]);
   });
 
-  it('reactivation lifts the ban', async () => {
-    const { admin, calls } = fakeAdmin();
-    await processMessage(msg('auth.restore_access'), authHandlers(admin));
-    expect(calls).toEqual([['u1', 'none']]);
+  it('reactivation restores access', async () => {
+    const { control, calls } = fakeControl();
+    await processMessage(msg('auth.restore_access'), authHandlers(control));
+    expect(calls).toEqual([['restore', 'u1']]);
+  });
+
+  it('without a revoke hook the message is still acknowledged (the database already blocks the user)', async () => {
+    expect(await processMessage(msg('auth.revoke_sessions'), authHandlers())).toEqual({ status: 'sent' });
   });
 
   it('an auth outage is retried, not lost', async () => {
-    const { admin } = fakeAdmin(true);
-    expect(await processMessage(msg('auth.revoke_sessions'), authHandlers(admin))).toMatchObject({
+    const { control } = fakeControl(true);
+    expect(await processMessage(msg('auth.revoke_sessions'), authHandlers(control))).toMatchObject({
       status: 'failed', error: 'auth service unavailable',
     });
   });
 
   it('a malformed payload fails loudly', async () => {
-    const { admin } = fakeAdmin();
-    expect(await processMessage(msg('auth.revoke_sessions', {}), authHandlers(admin))).toMatchObject({
+    expect(await processMessage(msg('auth.revoke_sessions', {}), authHandlers())).toMatchObject({
       status: 'failed', error: 'payload.user_id missing',
     });
   });
