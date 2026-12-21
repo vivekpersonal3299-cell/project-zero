@@ -4,10 +4,10 @@ import type { TransitionRule } from './types';
 
 describe('navFor', () => {
   it('admins see everything', () => {
-    expect(navFor(['admin']).map((n) => n.path)).toEqual(['/', '/requirements', '/ideation', '/library', '/shoots', '/talent', '/brands', '/admin/users']);
+    expect(navFor(['admin']).map((n) => n.path)).toEqual(['/', '/requirements', '/ideation', '/library', '/shoots', '/talent', '/brands', '/admin/output-specs', '/admin/users']);
   });
   it('operations see queue, ideation, library, shoots, talent and brands, not user admin', () => {
-    expect(navFor(['ops_manager']).map((n) => n.path)).toEqual(['/', '/requirements', '/ideation', '/library', '/shoots', '/talent', '/brands']);
+    expect(navFor(['ops_manager']).map((n) => n.path)).toEqual(['/', '/requirements', '/ideation', '/library', '/shoots', '/talent', '/brands', '/admin/output-specs']);
   });
   it('editors see their queue and the concept library', () => {
     expect(navFor(['editor']).map((n) => n.path)).toEqual(['/', '/library']);

@@ -12,3 +12,6 @@ supabase/.temp/
 playwright-report/
 test-results/
 ~$*.docx
+
+.vercel
+.env*

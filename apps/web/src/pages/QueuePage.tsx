@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { supabase, transition } from '../lib/supabase';
 import { useAuth } from '../auth/AuthContext';
 import { label, nextSteps } from '../lib/access';
@@ -19,7 +20,7 @@ export function QueuePage() {
     const [t, r] = await Promise.all([
       supabase
         .from('tasks')
-        .select('id, human_id, title, status, priority, due_date, version, owner_id, reviewer_id, blocked_reason, brands(code)')
+        .select('id, human_id, title, status, priority, due_date, version, owner_id, reviewer_id, blocked_reason, creative_id, brands(code), departments(code)')
         .not('status', 'in', '(completed,cancelled)')
         .order('due_date', { ascending: true, nullsFirst: false })
         .returns<Task[]>(),
@@ -80,7 +81,7 @@ export function QueuePage() {
                 <td>{t.human_id}</td>
                 <td>{t.brands?.code}</td>
                 <td>
-                  {t.title}
+                  {t.creative_id && (t.departments?.code === 'EDIT' || t.departments?.code === 'DESIGN') ? <Link to={`/work/${t.id}`}>{t.title}</Link> : t.title}
                   {t.priority === 'urgent' && <span className="pill urgent">urgent</span>}
                   {t.blocked_reason && <div className="muted">Blocked: {t.blocked_reason}</div>}
                 </td>

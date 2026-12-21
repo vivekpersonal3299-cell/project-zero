@@ -45,6 +45,8 @@ export interface Task {
   owner_id: string | null;
   reviewer_id: string | null;
   blocked_reason: string | null;
+  creative_id?: string | null;
+  departments?: { code: string } | null;
   brands: { code: string } | null;
 }
 

@@ -52,6 +52,11 @@ Placeholder values live in `supabase/seed/seed.sql` (`settings` table), so chang
 | Who sets approved amounts | Operations and admin only. Producers record actuals, receipts and explanations | `record_expense()` |
 | Who sees costs | Admin, Ops and the shoot's producer. Crew and other brands never | `app.can_see_costs()` |
 | Edit hand-over | Only creatives with usable takes and a footage link, and an approved brief; the rest stay open | `release_edit_task()`, `complete_shoot()` |
+| Asset formats accepted | mp4, mov, png, jpg, gif (setting `asset_formats`) | `submit_asset()` |
+| Default outputs | Video: 9:16 reel; static: 1:1 (setting `default_outputs`). Leads can change per creative | `ensure_default_outputs()` |
+| Output spec catalogue | 11 placeholder sizes (9:16, 4:5, 1:1, 16:9 video; 1:1, 4:5, 9:16 static; four banners) | `output_specs`, Output specs page |
+| Duration tolerance | ±1 second against the spec | `submit_asset()` |
+| Who requests revisions | Department lead, ops and admin only; reviewers cannot | `request_revision()` |
 
 ## Change history
 | Date | Change | By |
@@ -60,3 +65,4 @@ Placeholder values live in `supabase/seed/seed.sql` (`settings` table), so chang
 | 2026-12-20 | Phase 2 placeholders listed above | Dev team |
 | 2026-12-20 | Phase 3 placeholders listed above | Dev team |
 | 2026-12-22 | Phase 4 placeholders listed above | Dev team |
+| 2026-12-23 | Phase 5 placeholders listed above | Dev team |

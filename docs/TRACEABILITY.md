@@ -27,6 +27,11 @@ Updated as each phase lands. DB tests live in `supabase/tests/`, worker tests in
 | FR-24 capture, completion, reshoots, late footage | `production.test.ts` › FR-24 and Reshoots (UAT-05: 10 planned, 8 captured → exactly 8 hand-overs; incomplete uploads never hand over; reshoot links to the earlier attempt and never makes a second editing task; late footage needs takes and a link; all-or-nothing completion) | ✅ (DB) |
 | FR-25 expenses: approved vs actual, overspend approval | `production.test.ts` › FR-25 (variance, tolerance, unexplained breach escalates to admin, ops limit, approval covers only the amount approved, producers cannot set approved amounts, costs hidden from everyone else) | ✅ (DB) · Costs section built |
 | FR-26 editing starts only with usable footage and the approved brief | `production.test.ts` › FR-26 (release logs footage, time and assignee; existing-footage route cannot be made Ready until footage is linked; rogue editing tasks blocked; withdrawn approval blocks hand-over) | ✅ (DB) |
+| FR-28 submit draft / final, immutable versions | `assets.test.ts` › submit (draft makes one QC task for that version and moves task and creative; versions are append-only even for the table owner; reviewers and other people cannot submit; version numbers per output) | ✅ (DB) · Work page built |
+| FR-29 brief shown with the task; incomplete brief blocks work | `assets.test.ts` › brief (concept, current offer, guidelines, source; an expired offer or missing footage makes the brief incomplete and blocks Ready and submission) | ✅ (DB) · Banner on the work page |
+| FR-30 revisions keep history and bring the task back | `assets.test.ts` › revisions (lead or ops only, issues required, optional new due date and assignee, earlier version and its QC task stay on record) | ✅ (DB) |
+| FR-31 output specs, required outputs, spec checks | `assets.test.ts` › outputs (format, size, exact width / height, duration ±1 s, max MB checked on finals; required outputs set by leads) | ✅ (DB) · Output specs page built. The 11 specs are placeholders (DECISIONS) |
+| FR-34–37 design route, completeness, final handover | `assets.test.ts` › design and handover (design tasks need default outputs and a design brief, no footage; handover blocked until every output has a final) | ✅ (DB). Rights gate and QC outcomes arrive in Phase 6 |
 | UAT-04 talent clash is shown, override needs a reason, rights block delivery | `talent.test.ts` › FR-17 / FR-18 | ✅ (DB) |
 | UAT-05 8 of 10 captured hands over exactly 8 | `production.test.ts` › "plan, check, capture 8 of 10, hand over 8" | ✅ (DB) |
 | FR-45 task fields, links, dependencies, history | `tasks.test.ts` (lifecycle, separation of duties, dependencies + cycle check, blocked details, reassignment audit) | ✅ core |
@@ -38,4 +43,4 @@ Updated as each phase lands. DB tests live in `supabase/tests/`, worker tests in
 | §12 workflow failure / retry | `workers/src/outbox.test.ts` | ✅ |
 | NFR-01 no secrets in browser | `scripts/check-no-secrets.mjs` (CI) | ✅ |
 | NFR-07 responsive / keyboard | Login, brand page checked at 375 px (tables stack with column labels); focus styles; labelled controls | Partial: full check in Phase 9 |
-| FR-07, FR-13, FR-14, FR-19, FR-20, FR-27–44, FR-47, FR-49–56, NFR-02–06, 08, 09 | — | Not started |
+| FR-07, FR-13, FR-14, FR-19, FR-20, FR-27, FR-32, FR-33, FR-38–44, FR-47, FR-49–56, NFR-02–06, 08, 09 | — | Not started |

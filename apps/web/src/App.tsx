@@ -9,6 +9,8 @@ import { Centered } from './components/ui';
 import { LoginPage } from './pages/LoginPage';
 import { SetPasswordPage } from './pages/SetPasswordPage';
 import { SignUpPage } from './pages/SignUpPage';
+import { TaskWorkPage } from './pages/TaskWorkPage';
+import { OutputSpecsPage } from './pages/OutputSpecsPage';
 import { QueuePage } from './pages/QueuePage';
 import { BrandsPage } from './pages/BrandsPage';
 import { UsersPage } from './pages/UsersPage';
@@ -62,6 +64,8 @@ function AppRoutes() {
           <Route path="talent" element={<RequireRole roles={['admin', 'ops_manager', 'producer', 'dept_lead', 'talent_manager']}><TalentPage /></RequireRole>} />
           <Route path="brands" element={<RequireRole roles={['admin', 'ops_manager']}><BrandsPage /></RequireRole>} />
           <Route path="brands/:id" element={<RequireRole roles={['admin', 'ops_manager']}><BrandPage /></RequireRole>} />
+          <Route path="work/:id" element={<RequireRole roles={['admin', 'ops_manager', 'dept_lead', 'editor', 'designer', 'qc_reviewer']}><TaskWorkPage /></RequireRole>} />
+          <Route path="admin/output-specs" element={<RequireRole roles={['admin', 'ops_manager']}><OutputSpecsPage /></RequireRole>} />
           <Route path="admin/users" element={<RequireRole roles={['admin']}><UsersPage /></RequireRole>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>

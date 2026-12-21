@@ -19,6 +19,8 @@ export interface World {
   shootCreatives: (n: number, brand?: string) => Promise<Array<{ id: string; human_id: string }>>;
   /** Same, but the approved concepts use existing footage (no shoot). */
   existingFootageCreatives: (n: number, brand?: string) => Promise<Array<{ id: string; human_id: string }>>;
+  /** n static creatives with approved design-route concepts (a DESIGN task exists, not started). */
+  designCreatives: (n: number, brand?: string) => Promise<Array<{ id: string; human_id: string }>>;
   /** n video creatives whose requirement is approved but which have no concept yet. */
   unconceptedCreatives: (n: number, brand?: string) => Promise<Array<{ id: string; human_id: string }>>;
   at: (hoursFromNow: number, lengthHours?: number) => { starts: string; ends: string };
@@ -49,6 +51,10 @@ export async function createWorld(): Promise<World> {
   await add('editorLead', { name: 'Edit lead', roles: ['dept_lead'], brands: [brandA, brandB], department: 'EDIT' });
   await add('editor', { name: 'Editor', roles: ['editor'], brands: [brandA, brandB], department: 'EDIT' });
   await add('outsider', { name: 'Outsider', roles: ['designer'], department: 'DESIGN' });
+  await add('designer', { name: 'Designer', roles: ['designer'], brands: [brandA, brandB], department: 'DESIGN' });
+  await add('designer2', { name: 'Designer two', roles: ['designer'], brands: [brandA], department: 'DESIGN' });
+  await add('designLead', { name: 'Design lead', roles: ['dept_lead'], brands: [brandA, brandB], department: 'DESIGN' });
+  await add('qcLead', { name: 'QC lead', roles: ['dept_lead'], brands: [brandA, brandB], department: 'QC' });
 
   const asset = async (brand: string, kind: string, name: string) =>
     (await db.query<{ id: string }>(
@@ -60,13 +66,13 @@ export async function createWorld(): Promise<World> {
   const transitionEntity = async (tx: Tx, entity: string, id: string, to: string, version: number) =>
     (await tx.query<{ t: { version: number } }>('select public.transition($1, $2, $3, $4, null) as t', [entity, id, to, version])).rows[0]!.t;
 
-  async function approvedRequirement(brand: string, videos: number) {
+  async function approvedRequirement(brand: string, count: number, format: 'video' | 'static' = 'video') {
     const a = brand === brandA ? assetsA : assetsB;
     const creator = brand === brandA ? users.leadA! : users.leadB!;
     const body = {
       brand_id: brand, title: 'Diwali gifting push', campaign: 'Diwali', objective: 'Drive gifting sales',
       brief: 'Show gifting ideas', due_date: futureDate(20), priority: 'normal', offer_asset_id: a.offer,
-      product_ids: [a.product], lines: [{ format: 'video', quantity: videos }],
+      product_ids: [a.product], lines: [{ format, quantity: count }],
     };
     const draft = await asUserCommit(db, creator, async (tx) => {
       const r = await tx.query<{ r: { id: string; version: number } }>('select public.save_requirement($1, $2, $3::jsonb) as r', [null, null, JSON.stringify(body)]);
@@ -77,18 +83,19 @@ export async function createWorld(): Promise<World> {
     return draft.id;
   }
 
-  async function approvedCreatives(n: number, brand: string, route: 'shoot' | 'existing_footage') {
-    const req = await approvedRequirement(brand, n);
+  async function approvedCreatives(n: number, brand: string, route: 'shoot' | 'existing_footage' | 'design') {
+    const type = route === 'design' ? 'static' : 'video';
+    const req = await approvedRequirement(brand, n, type);
     const rows = await peek<{ id: string; human_id: string }>(
-      "select id, human_id from public.creatives where requirement_id = $1 and type = 'video' order by seq", [req]);
+      'select id, human_id from public.creatives where requirement_id = $1 and type = $2 order by seq', [req, type]);
     for (const cr of rows) {
       const c = await asUserCommit(db, users.writer!, async (tx) => {
         const s = await tx.query<{ r: { concept_id: string; version: number } }>(
           'select public.save_concept($1, null, $2::jsonb) as r',
-          [cr.id, JSON.stringify({
-            angle: 'Gifting for her', hook: 'What if gold could say thank you?', script: 'A mother opens a small red box.',
-            storyboard: 'Frame 1 box, frame 2 smile', production_route: route, source_verified: true,
-          })]);
+          [cr.id, JSON.stringify(route === 'design'
+            ? { angle: 'Festive offer', hook: 'Gold, gifted.', static_brief: 'Festive banner with the offer in the top third', production_route: 'design', source_verified: true }
+            : { angle: 'Gifting for her', hook: 'What if gold could say thank you?', script: 'A mother opens a small red box.',
+                storyboard: 'Frame 1 box, frame 2 smile', production_route: route, source_verified: true })]);
         const t = await transitionEntity(tx, 'concept', s.rows[0]!.r.concept_id, 'submitted', s.rows[0]!.r.version);
         return { id: s.rows[0]!.r.concept_id, version: t.version };
       });
@@ -107,6 +114,7 @@ export async function createWorld(): Promise<World> {
     db, brandA, brandB, users, assetsA, assetsB, peek,
     shootCreatives: (n, brand = brandA) => approvedCreatives(n, brand, 'shoot'),
     existingFootageCreatives: (n, brand = brandA) => approvedCreatives(n, brand, 'existing_footage'),
+    designCreatives: (n, brand = brandA) => approvedCreatives(n, brand, 'design'),
     unconceptedCreatives: async (n, brand = brandA) => {
       const req = await approvedRequirement(brand, n);
       return peek("select id, human_id from public.creatives where requirement_id = $1 and type = 'video' order by seq", [req]);
