@@ -8,11 +8,11 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         default: 'bg-gradient-to-r from-[var(--color-brand-from)] to-[var(--color-brand-to)] text-white shadow-lg shadow-violet-900/30 hover:brightness-110',
-        secondary: 'border border-[var(--color-border)] bg-[var(--color-surface-2)] text-[var(--color-foreground)] hover:border-[var(--color-brand-from)]',
-        outline: 'border border-[var(--color-border)] bg-transparent text-[var(--color-foreground)] hover:bg-[var(--color-surface-2)]',
-        ghost: 'bg-transparent text-[var(--color-muted)] hover:bg-[var(--color-surface-2)] hover:text-[var(--color-foreground)]',
-        destructive: 'bg-[var(--color-danger)] text-black hover:brightness-110',
-        link: 'bg-transparent px-0 text-[var(--color-brand-to)] underline-offset-4 hover:underline',
+        secondary: 'bg-none border border-[var(--color-border)] bg-[var(--color-surface-2)] text-[var(--color-foreground)] hover:border-[var(--color-brand-from)]',
+        outline: 'bg-none border border-[var(--color-border)] bg-transparent text-[var(--color-foreground)] hover:bg-[var(--color-surface-2)]',
+        ghost: 'bg-none bg-transparent text-[var(--color-muted)] hover:bg-[var(--color-surface-2)] hover:text-[var(--color-foreground)]',
+        destructive: 'bg-none bg-[var(--color-danger)] text-black hover:brightness-110',
+        link: 'bg-none bg-transparent px-0 text-[var(--color-brand-to)] underline-offset-4 hover:underline',
       },
       size: { default: 'h-10 px-4', sm: 'h-8 px-3 text-xs', lg: 'h-12 px-6 text-base' },
     },

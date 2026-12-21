@@ -15,6 +15,8 @@ const NAV: Array<NavItem & { roles: Role[] }> = [
   { path: '/requirements', label: 'Requirements', roles: ['admin', 'ops_manager', 'dept_lead', 'ideation'] },
   { path: '/ideation', label: 'Ideation', roles: ['admin', 'ops_manager', 'dept_lead', 'ideation'] },
   { path: '/library', label: 'Library', roles: STAFF },
+  { path: '/qc', label: 'QC queue', roles: ['admin', 'ops_manager', 'dept_lead', 'qc_reviewer'] },
+  { path: '/delivery', label: 'Delivery', roles: ['admin', 'ops_manager'] },
   { path: '/shoots', label: 'Shoots', roles: SHOOT_TEAM },
   { path: '/talent', label: 'Talent', roles: SHOOT_TEAM },
   { path: '/brands', label: 'Brands', roles: ['admin', 'ops_manager'] },

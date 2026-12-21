@@ -55,6 +55,9 @@ export async function createWorld(): Promise<World> {
   await add('designer2', { name: 'Designer two', roles: ['designer'], brands: [brandA], department: 'DESIGN' });
   await add('designLead', { name: 'Design lead', roles: ['dept_lead'], brands: [brandA, brandB], department: 'DESIGN' });
   await add('qcLead', { name: 'QC lead', roles: ['dept_lead'], brands: [brandA, brandB], department: 'QC' });
+  await add('qc', { name: 'QC reviewer', roles: ['qc_reviewer'], brands: [brandA, brandB], department: 'QC' });
+  await add('qc2', { name: 'QC reviewer two', roles: ['qc_reviewer'], brands: [brandA], department: 'QC' });
+  await add('client', { name: 'Client', roles: ['client'], brands: [brandA] });
 
   const asset = async (brand: string, kind: string, name: string) =>
     (await db.query<{ id: string }>(

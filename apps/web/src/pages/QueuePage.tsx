@@ -81,7 +81,7 @@ export function QueuePage() {
                 <td>{t.human_id}</td>
                 <td>{t.brands?.code}</td>
                 <td>
-                  {t.creative_id && (t.departments?.code === 'EDIT' || t.departments?.code === 'DESIGN') ? <Link to={`/work/${t.id}`}>{t.title}</Link> : t.title}
+                  {t.creative_id && (t.departments?.code === 'EDIT' || t.departments?.code === 'DESIGN') ? <Link to={`/work/${t.id}`}>{t.title}</Link> : t.creative_id && t.departments?.code === 'QC' ? <Link to={`/qc/${t.id}`}>{t.title}</Link> : t.title}
                   {t.priority === 'urgent' && <span className="pill urgent">urgent</span>}
                   {t.blocked_reason && <div className="muted">Blocked: {t.blocked_reason}</div>}
                 </td>

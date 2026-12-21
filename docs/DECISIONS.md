@@ -57,6 +57,11 @@ Placeholder values live in `supabase/seed/seed.sql` (`settings` table), so chang
 | Output spec catalogue | 11 placeholder sizes (9:16, 4:5, 1:1, 16:9 video; 1:1, 4:5, 9:16 static; four banners) | `output_specs`, Output specs page |
 | Duration tolerance | ±1 second against the spec | `submit_asset()` |
 | Who requests revisions | Department lead, ops and admin only; reviewers cannot | `request_revision()` |
+| QC checklists | One per format (video, static) with the four SRS groups; optional items may fail; a required item can be N/A only with a written reason | `qc_checklist_templates`, `submit_qc_review()` |
+| Who reviews | An assigned QC reviewer (takes an open review) or the QC lead / operations; never the author | `claim_qc_task()`, `submit_qc_review()` |
+| Client approval (D7 / G3) | Recorded by operations with an evidence link; no client portal in P0. Default is "required", operations can waive per creative with a reason | `record_client_approval()`, `set_client_approval_required()` |
+| What counts as delivered | One delivery per creative (first delivery); corrections never count again | `record_delivery()`, unique index `one_primary_delivery` |
+| Post-delivery defects | Reported by operations or the QC lead; any severity opens a correction | `report_delivery_defect()`, `record_correction_delivery()` |
 
 ## Change history
 | Date | Change | By |
@@ -66,3 +71,4 @@ Placeholder values live in `supabase/seed/seed.sql` (`settings` table), so chang
 | 2026-12-20 | Phase 3 placeholders listed above | Dev team |
 | 2026-12-22 | Phase 4 placeholders listed above | Dev team |
 | 2026-12-23 | Phase 5 placeholders listed above | Dev team |
+| 2026-12-24 | Phase 6 placeholders listed above | Dev team |

@@ -33,6 +33,7 @@ export function TaskWorkPage() {
   const [outs, setOuts] = useState<Completeness | null>(null);
   const [versions, setVersions] = useState<AssetVersion[]>([]);
   const [revisions, setRevisions] = useState<RevisionRequest[]>([]);
+  const [verdicts, setVerdicts] = useState<Record<string, { decision: 'pass' | 'fail'; severity: string | null }>>({});
   const [rules, setRules] = useState<TransitionRule[]>([]);
   const [people, setPeople] = useState<Profile[]>([]);
   const [specs, setSpecs] = useState<OutputSpec[]>([]);
@@ -60,13 +61,15 @@ export function TaskWorkPage() {
     setPeople(p.data ?? []);
     const cid = t.data.creative_id;
     if (cid) {
-      const [b, c, v, rv, s] = await Promise.all([
+      const [b, c, v, rv, s, qr] = await Promise.all([
         supabase.rpc('creative_brief', { p_creative: cid }),
         supabase.rpc('output_completeness', { p_creative: cid }),
         supabase.from('asset_versions').select('*').eq('creative_id', cid).order('uploaded_at', { ascending: false }).returns<AssetVersion[]>(),
         supabase.from('revision_requests').select('*').eq('creative_id', cid).order('requested_at', { ascending: false }).returns<RevisionRequest[]>(),
         supabase.from('output_specs').select('id, code, label, kind, width, height, formats, active').eq('active', true).returns<OutputSpec[]>(),
+        supabase.from('qc_reviews').select('asset_version_id, decision, severity').eq('creative_id', cid),
       ]);
+      setVerdicts(Object.fromEntries(((qr.data as Array<{ asset_version_id: string; decision: 'pass' | 'fail'; severity: string | null }>) ?? []).map((r) => [r.asset_version_id, r])));
       if (b.error) setError(friendlyError(b.error));
       setBrief((b.data as Brief) ?? null);
       setOuts((c.data as Completeness) ?? null);
@@ -169,7 +172,7 @@ export function TaskWorkPage() {
           onSend={(issues, due, assignee) => run(() => rpcOrThrow('request_revision', { p_task: task.id, p_expected_version: task.version, p_issues: issues, p_new_due: due || null, p_assignee: assignee || null }), 'Sent back for revision.')} />
       )}
 
-      <VersionsCard versions={versions} revisions={revisions} name={name} />
+      <VersionsCard versions={versions} revisions={revisions} name={name} verdicts={verdicts} />
       {isOpsAdmin && <p className="muted">Output size and format rules live in <Link to="/admin/output-specs">Output specs</Link>.</p>}
     </div>
   );
@@ -387,7 +390,7 @@ function RevisionCard({ people, dueDate, onSend }: { people: Profile[]; dueDate:
   );
 }
 
-function VersionsCard({ versions, revisions, name }: { versions: AssetVersion[]; revisions: RevisionRequest[]; name: (id: string | null) => string }) {
+function VersionsCard({ versions, revisions, name, verdicts }: { versions: AssetVersion[]; revisions: RevisionRequest[]; name: (id: string | null) => string; verdicts: Record<string, { decision: 'pass' | 'fail'; severity: string | null }> }) {
   return (
     <Card>
       <CardHeader>
@@ -402,6 +405,7 @@ function VersionsCard({ versions, revisions, name }: { versions: AssetVersion[];
             <div key={v.id} className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-2)] p-3" data-testid="version">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge tone={v.kind === 'final' ? 'ok' : 'info'}>{v.kind === 'final' ? 'Final' : 'Draft'} v{v.version_no}</Badge>
+                {verdicts[v.id] ? <Badge tone={verdicts[v.id]!.decision === 'pass' ? 'ok' : 'bad'}>QC {verdicts[v.id]!.decision === 'pass' ? 'passed' : `rejected · ${verdicts[v.id]!.severity}`}</Badge> : <Badge>Awaiting QC</Badge>}
                 <a href={v.url} target="_blank" rel="noreferrer">{v.filename}</a>
                 <span className="muted">{v.format.toUpperCase()} · {formatBytes(v.size_bytes)}{v.width && v.height ? ` · ${v.width}×${v.height}` : ''}{v.duration_sec ? ` · ${v.duration_sec}s` : ''}</span>
                 <span className="muted ml-auto">{name(v.uploaded_by)} · {when(v.uploaded_at)} · {v.human_id}</span>

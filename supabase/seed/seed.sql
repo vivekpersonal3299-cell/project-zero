@@ -50,3 +50,36 @@ insert into public.output_specs (code, label, kind, width, height, duration_sec,
   ('banner_160x600','Banner 160×600',                  'static',  160,  600, null, '{png,jpg,jpeg,gif}', 2),
   ('banner_320x50', 'Banner 320×50',                   'static',  320,   50, null, '{png,jpg,jpeg,gif}', 2)
 on conflict (code) do nothing;
+
+-- PLACEHOLDER QC checklists by format (SRS §9 groups; gap G1). Ops can refine the wording with the product owner.
+insert into public.qc_checklist_templates (code, label, kind) values
+  ('video_default',  'Video QC checklist',  'video'),
+  ('static_default', 'Static / banner QC checklist', 'static')
+on conflict (code) do nothing;
+
+insert into public.qc_checklist_items (template_id, group_name, label, required, position)
+select t.id, i.g, i.l, i.r, i.p
+from public.qc_checklist_templates t
+join (values
+  ('video_default',  'brand_commercial', 'Correct logo, brand and product',                                   true,  10),
+  ('video_default',  'brand_commercial', 'Offer, price, validity and CTA match the approved brief',            true,  20),
+  ('video_default',  'brand_commercial', 'No unsupported claim',                                               true,  30),
+  ('video_default',  'creative_content', 'Follows the approved script and storyboard',                         true,  40),
+  ('video_default',  'creative_content', 'Spelling and subtitles are correct',                                 true,  50),
+  ('video_default',  'creative_content', 'Audio is clear and balanced',                                        true,  60),
+  ('video_default',  'creative_content', 'Visual quality and readability',                                     true,  70),
+  ('video_default',  'technical',        'Dimensions and duration match the required output',                  true,  80),
+  ('video_default',  'technical',        'Export format and file integrity',                                   true,  90),
+  ('video_default',  'technical',        'Safe placement of text and logos',                                   false, 100),
+  ('video_default',  'rights_approval',  'Talent and asset usage rights are valid for the intended use',       true,  110),
+  ('static_default', 'brand_commercial', 'Correct logo, brand and product',                                   true,  10),
+  ('static_default', 'brand_commercial', 'Offer, price, validity and CTA match the approved brief',            true,  20),
+  ('static_default', 'brand_commercial', 'No unsupported claim',                                               true,  30),
+  ('static_default', 'creative_content', 'Approved copy used; spelling is correct',                            true,  40),
+  ('static_default', 'creative_content', 'Visual quality and readability',                                     true,  50),
+  ('static_default', 'technical',        'Dimensions match the required output',                               true,  60),
+  ('static_default', 'technical',        'Export format and file integrity',                                   true,  70),
+  ('static_default', 'technical',        'Safe placement of text and logos',                                   false, 80),
+  ('static_default', 'rights_approval',  'Talent and asset usage rights are valid for the intended use',       true,  90)
+) as i (code, g, l, r, p) on i.code = t.code
+where not exists (select 1 from public.qc_checklist_items x where x.template_id = t.id);
