@@ -218,7 +218,8 @@ describe('Blocked (§13 exception rules)', () => {
 describe('FR-48 core / FR-02: reassignment keeps history and notifies', () => {
   it('reassigning records the old owner in the audit and queues a notice for the new owner', async () => {
     const t = await asUserCommit(db, editLead, (tx) => newTask(tx, { owner: editor1 }));
-    await asUserCommit(db, editLead, (tx) => tx.query('update public.tasks set owner_id = $1 where id = $2', [editor2, t.id]));
+    // Changing an existing owner needs a reason (FR-48, Phase 7), so it goes through reassign_task.
+    await asUserCommit(db, editLead, (tx) => tx.query('select public.reassign_task($1, $2, $3, null, $4)', [t.id, t.version, editor2, 'Workload balance']));
 
     const audit = await db.query<{ before: { owner_id: string }; after: { owner_id: string } }>(
       "select before, after from public.audit_events where entity_id = $1 and action = 'tasks.update'", [t.id]);

@@ -62,6 +62,10 @@ Placeholder values live in `supabase/seed/seed.sql` (`settings` table), so chang
 | Client approval (D7 / G3) | Recorded by operations with an evidence link; no client portal in P0. Default is "required", operations can waive per creative with a reason | `record_client_approval()`, `set_client_approval_required()` |
 | What counts as delivered | One delivery per creative (first delivery); corrections never count again | `record_delivery()`, unique index `one_primary_delivery` |
 | Post-delivery defects | Reported by operations or the QC lead; any severity opens a correction | `report_delivery_defect()`, `record_correction_delivery()` |
+| Working calendar for reminders | Monday to Saturday are working days, no holidays set; reminders wait out other days (D2) | `settings` key `work_calendar`, `run_task_reminders()` |
+| Escalation timing | Reminder 24 h before the due day ends; escalation 4 h after it, to the department lead and operations (existing `escalation_sla`) | `run_task_reminders()` |
+| Who can reassign | The department lead or operations / admin, to an active member of the same brand, always with a reason | `reassign_task()` |
+| Dashboard scope | Staff only; every number comes from the same filtered task list; defaults to a 14-day shoot window | `dashboard()`, `task_list()` |
 
 ## Change history
 | Date | Change | By |
@@ -72,3 +76,4 @@ Placeholder values live in `supabase/seed/seed.sql` (`settings` table), so chang
 | 2026-12-22 | Phase 4 placeholders listed above | Dev team |
 | 2026-12-23 | Phase 5 placeholders listed above | Dev team |
 | 2026-12-24 | Phase 6 placeholders listed above | Dev team |
+| 2026-12-25 | Phase 7 placeholders listed above | Dev team |

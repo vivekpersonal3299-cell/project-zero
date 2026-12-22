@@ -12,6 +12,8 @@ import { SignUpPage } from './pages/SignUpPage';
 import { TaskWorkPage } from './pages/TaskWorkPage';
 import { OutputSpecsPage } from './pages/OutputSpecsPage';
 import { QcQueuePage, QcReviewPage } from './pages/QcPages';
+import { DashboardPage } from './pages/DashboardPage';
+import { TasksPage, TaskDetailPage } from './pages/TaskPages';
 import { DeliveryListPage, DeliveryDetailPage } from './pages/DeliveryPages';
 import { QueuePage } from './pages/QueuePage';
 import { BrandsPage } from './pages/BrandsPage';
@@ -66,6 +68,9 @@ function AppRoutes() {
           <Route path="talent" element={<RequireRole roles={['admin', 'ops_manager', 'producer', 'dept_lead', 'talent_manager']}><TalentPage /></RequireRole>} />
           <Route path="brands" element={<RequireRole roles={['admin', 'ops_manager']}><BrandsPage /></RequireRole>} />
           <Route path="brands/:id" element={<RequireRole roles={['admin', 'ops_manager']}><BrandPage /></RequireRole>} />
+          <Route path="tasks" element={<RequireRole roles={['admin', 'ops_manager', 'dept_lead', 'ideation', 'talent_manager', 'producer', 'editor', 'designer', 'qc_reviewer']}><TasksPage /></RequireRole>} />
+          <Route path="tasks/:id" element={<RequireRole roles={['admin', 'ops_manager', 'dept_lead', 'ideation', 'talent_manager', 'producer', 'editor', 'designer', 'qc_reviewer']}><TaskDetailPage /></RequireRole>} />
+          <Route path="dashboard" element={<RequireRole roles={['admin', 'ops_manager', 'dept_lead']}><DashboardPage /></RequireRole>} />
           <Route path="qc" element={<RequireRole roles={['admin', 'ops_manager', 'dept_lead', 'qc_reviewer']}><QcQueuePage /></RequireRole>} />
           <Route path="qc/:id" element={<RequireRole roles={['admin', 'ops_manager', 'dept_lead', 'qc_reviewer']}><QcReviewPage /></RequireRole>} />
           <Route path="delivery" element={<RequireRole roles={['admin', 'ops_manager']}><DeliveryListPage /></RequireRole>} />

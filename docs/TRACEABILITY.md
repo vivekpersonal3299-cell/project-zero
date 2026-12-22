@@ -39,13 +39,16 @@ Updated as each phase lands. DB tests live in `supabase/tests/`, worker tests in
 | UAT-07 approve exact version, client change, corrected version delivered once | `qc_delivery.test.ts` › "UAT-07" | ✅ (DB) |
 | UAT-04 talent clash is shown, override needs a reason, rights block delivery | `talent.test.ts` › FR-17 / FR-18 | ✅ (DB) |
 | UAT-05 8 of 10 captured hands over exactly 8 | `production.test.ts` › "plan, check, capture 8 of 10, hand over 8" | ✅ (DB) |
-| FR-45 task fields, links, dependencies, history | `tasks.test.ts` (lifecycle, separation of duties, dependencies + cycle check, blocked details, reassignment audit) | ✅ core |
-| FR-46 personal queue / filters | `apps/web` QueuePage (RLS-scoped); `access.test.ts` (nav + next steps) | Partial: board and filters in Phase 7 |
-| FR-48 reassignment with notification + audit | `tasks.test.ts` › reassignment | Partial: required reason + date revision in Phase 7 |
+| FR-45 task fields, links, dependencies, history | `tasks.test.ts` (lifecycle, separation of duties, dependencies + cycle check, blocked details); `dashboard.test.ts` › FR-45 (all mandatory fields in the shared task facts), › FR-48 (change log + audit history) | ✅ (DB) · task detail page built
+| FR-46 list, board, brand / department / due-date filters, personal queue | `dashboard.test.ts` › FR-46 (filters, personal queue incl. leads, row-security scoping, overdue / blocked / open); `tasks.test.ts`; web `tasks.test.ts` | ✅ (DB) · Tasks page (list + board) built
+| FR-47 dashboard, totals reconcile | `dashboard.test.ts` › FR-47 (every total, overdue list, blocked list and workload equals the rows from the same filters; date filter; staff only) | ✅ (DB) · Dashboard page built. Shoot calendar is a list; monthly progress reads the plan
+| FR-48 allocate / reassign / revise dates with reason, notify, audit | `dashboard.test.ts` › FR-48 (reason required, lead or ops only, active brand member, no past date, stale version, direct edit refused, old owner kept in log and audit, notices) | ✅ (DB) · reassign form built
+| Reminders and escalation (§12) | `dashboard.test.ts` › Reminders (24 h before due, once per task per date, escalation after 4 h to leads and operations, non-working days skipped, blocked and finished work) | ✅ (DB) · worker runner `reminders.test.ts`. Delivery of messages is still only queued
+| UAT-08 filter by brand / dept, reassign overdue work, totals reconcile, blocked reason and audit retained | `dashboard.test.ts` (FR-46, FR-47, FR-48 groups together) | ✅ (DB)
 | §12 transition safeguards | `requirements.test.ts`, `tasks.test.ts` | ✅ |
 | §13 "Blocked" needs reason, owner, target | `tasks.test.ts` › Blocked | ✅ |
 | §15 append-only events | `requirements.test.ts` › audit immutable | ✅ |
 | §12 workflow failure / retry | `workers/src/outbox.test.ts` | ✅ |
 | NFR-01 no secrets in browser | `scripts/check-no-secrets.mjs` (CI) | ✅ |
 | NFR-07 responsive / keyboard | Login, brand page checked at 375 px (tables stack with column labels); focus styles; labelled controls | Partial: full check in Phase 9 |
-| FR-07, FR-13, FR-14, FR-19, FR-20, FR-27, FR-32, FR-33, FR-38, FR-39, FR-44, FR-47, FR-49–56, NFR-02–06, 08, 09 | — | Not started |
+| FR-07, FR-13, FR-14, FR-19, FR-20, FR-27, FR-32, FR-33, FR-38, FR-39, FR-44, FR-49–56, NFR-02–06, 08, 09 | — | Not started |

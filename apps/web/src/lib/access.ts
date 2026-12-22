@@ -12,6 +12,8 @@ const SHOOT_TEAM: Role[] = ['admin', 'ops_manager', 'producer', 'dept_lead', 'ta
 
 const NAV: Array<NavItem & { roles: Role[] }> = [
   { path: '/', label: 'My queue', roles: STAFF },
+  { path: '/tasks', label: 'Tasks', roles: STAFF },
+  { path: '/dashboard', label: 'Dashboard', roles: ['admin', 'ops_manager', 'dept_lead'] },
   { path: '/requirements', label: 'Requirements', roles: ['admin', 'ops_manager', 'dept_lead', 'ideation'] },
   { path: '/ideation', label: 'Ideation', roles: ['admin', 'ops_manager', 'dept_lead', 'ideation'] },
   { path: '/library', label: 'Library', roles: STAFF },
